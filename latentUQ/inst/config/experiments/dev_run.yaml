@@ -1,0 +1,165 @@
+name: dev_run
+
+# ==================================================
+# [한글 주석]
+# 기본 실험 설정 (재현성 및 데이터 크기)
+# ==================================================
+seed: 123
+
+# [한글 주석]
+# 전체 sample size를 직접 쓰지 않고,
+# train/test에서 따로 정의하는 것이 더 유연함
+# (n_train, n_test는 optional 정보로만 유지 가능)
+n_train: 200
+n_test: 100
+
+
+
+# ==================================================
+# [한글 주석]
+# Train/Test 데이터 생성 방식 정의
+# ==================================================
+data_split:
+
+  # ------------------------------
+  # Train dataset
+  # ------------------------------
+  train:
+    # [한글 주석]
+    # 학습 데이터 크기
+    sample_size: 200
+
+    # [한글 주석]
+    # sampling 방식:
+    # - random: Monte Carlo sampling
+    # - quadrature: deterministic grid
+    sampling: random
+
+    # [한글 주석]
+    # 사용할 sensor fidelity 수준
+    # 학습에서는 보통 multi-fidelity를 모두 사용
+    sensors: [L, M, H]
+
+  # ------------------------------
+  # Test dataset
+  # ------------------------------
+  test:
+    # [한글 주석]
+    # test에서는 deterministic grid를 사용
+    # → density / calibration 평가에 유리
+    sampling: quadrature
+
+    # [한글 주석]
+    # 각 input dimension별 grid 크기
+    # 예: [5,5] → 총 25 grid point
+    grid_size: [5, 5]
+
+    # [한글 주석]
+    # 각 grid point를 몇 번 반복할지
+    # → noise variability 확인용
+    replicates: 2
+
+    # [한글 주석]
+    # test에서는 보통 high-fidelity만 사용
+    # → 현실적인 상황 (cost 문제 반영)
+    sensors: [H]
+
+    # [한글 주석]
+    # quadrature 방식:
+    # - sigma5: 5-point approximation
+    # - default: statmod 기반
+    quad_kind: sigma5
+
+# ==================================================
+# [한글 주석]
+# Layer 1: X → Z surrogate model 설정
+# ==================================================
+layer1:
+  model: pce
+
+  # [한글 주석]
+  # polynomial chaos expansion 최대 차수
+  max_degree: 3
+
+  # [한글 주석]
+  # 정규화 방식:
+  # ridge (L2), lasso (L1) 등으로 확장 가능
+  regularization: ridge
+
+# ==================================================
+# [한글 주석]
+# Layer 2: Z → W Bayesian regression 설정
+# ==================================================
+layer2:
+  model: polynomial
+
+  # [한글 주석]
+  # latent space에서의 polynomial 차수
+  degree: 2
+
+  # ------------------------------
+  # MCMC 설정
+  # ------------------------------
+  mcmc:
+
+    # [한글 주석]
+    # 총 iteration 수
+    n_iter: 2000
+
+    # [한글 주석]
+    # burn-in 구간 (초기 샘플 제거)
+    burnin: 500
+
+    # [한글 주석]
+    # thinning 간격
+    thin: 1
+
+# ==================================================
+# [한글 주석]
+# Prediction 설정
+# ==================================================
+prediction:
+
+  # [한글 주석]
+  # posterior sample 기반 예측 여부
+  use_posterior: true
+
+  # [한글 주석]
+  # credible interval 범위
+  credible_interval:
+    lower: 0.05
+    upper: 0.95
+
+# ==================================================
+# [한글 주석]
+# 평가 지표 설정
+# ==================================================
+evaluation:
+
+  # [한글 주석]
+  # 계산할 metric 리스트
+  # → Layer 2 predictive 성능 평가용
+  metrics:
+    - rmse   # 평균 제곱근 오차
+    - lpd    # log predictive density
+    - crps   # continuous ranked probability score
+    - ks     # Kolmogorov-Smirnov distance
+    - l2     # L2 distance
+
+# ==================================================
+# [한글 주석]
+# 결과 저장 옵션
+# ==================================================
+output:
+
+  # [한글 주석]
+  # 결과 (model, metrics 등) 저장 여부
+  save_results: true
+
+  # [한글 주석]
+  # plot 저장 여부
+  save_plots: true
+
+  # [한글 주석]
+  # (선택) 저장 경로
+  # save_path: "output/dev_run/"

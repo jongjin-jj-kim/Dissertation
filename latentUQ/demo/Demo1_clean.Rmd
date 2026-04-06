@@ -1,0 +1,251 @@
+---
+title: "Scenario 1 Demo: Deterministic Latent Model"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    number_sections: true
+    code_folding: hide
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5,
+  fig.align = "center"
+)
+
+library(devtools)
+library(yaml)
+library(knitr)
+
+devtools::load_all()
+set.seed(123)
+```
+
+# Overview
+
+This demo walks through the current end-to-end workflow for **Scenario 1**:
+
+1. load the scenario and experiment configuration,
+2. generate a `latentUQ` object,
+3. inspect the data structure,
+4. fit the latent model (Layer 1),
+5. review diagnostics and summary tables,
+6. fit the output model (Layer 2), and
+7. visualize the output fit.
+
+# 1. Load configuration
+
+The configuration is kept outside the analysis script so that the scenario definition and the experimental settings remain reproducible and easy to revise.
+
+```{r load-config}
+config <- load_config(
+  "../inst/config/scenarios/scenario1_independent.yaml",
+  "../inst/config/experiments/dev_run.yaml"
+)
+```
+
+## 1.1 Configuration structure
+
+```{r config-structure}
+str(config, max.level = 2)
+```
+
+# 2. Generate data
+
+This step builds the `latentUQ` object from the YAML files. The generated object should contain:
+
+- input data `X`,
+- latent variables `Z`,
+- multi-fidelity observations, and
+- output values `W`.
+
+```{r generate-data}
+obj <- generate_latentUQ(config)
+obj
+```
+
+# 3. Inspect the generated object
+
+## 3.1 Top-level object components
+
+```{r object-components}
+names(obj)
+names(obj$data)
+```
+
+## 3.2 Available data splits
+
+```{r data-splits}
+names(obj$data$X)
+names(obj$data$Z)
+names(obj$data$W)
+```
+
+## 3.3 Input structure
+
+```{r input-structure}
+str(obj$data$X$train, max.level = 1)
+str(obj$data$X$test, max.level = 1)
+```
+
+## 3.4 Latent structure
+
+This confirms the block-wise storage of latent variables and observed fidelity-specific components.
+
+```{r latent-structure}
+str(obj$data$Z$train, max.level = 2)
+```
+
+## 3.5 Output structure
+
+```{r output-structure}
+str(obj$data$W$train, max.level = 1)
+str(obj$data$W$test, max.level = 1)
+```
+
+# 4. Fit Layer 1: input to latent
+
+Layer 1 fits the mapping from `X` to the latent blocks `Z`, using the current block-wise Bayesian PCE implementation with degree search and BIC-based selection.
+
+```{r fit-layer1}
+obj <- fit_latent(obj)
+```
+
+# 5. Review Layer 1 results
+
+## 5.1 Stored fit components
+
+```{r layer1-components}
+names(obj$fit)
+names(obj$fit$layer1)
+```
+
+## 5.2 BIC summary
+
+Each column corresponds to a latent block, and each row corresponds to a candidate polynomial degree.
+
+```{r layer1-bic}
+kable(obj$fit$layer1$bic_scores, caption = "Layer 1 BIC scores by latent block")
+```
+
+## 5.3 Train-set latent predictions
+
+```{r layer1-train-head}
+kable(head(obj$fit$layer1$train), caption = "Head of fitted latent values on the training set")
+```
+
+## 5.4 Metric summary
+
+These metrics compare fidelity-specific observations and fitted latent predictions against the true latent values.
+
+```{r layer1-metrics}
+kable(obj$fit$layer1$metrics, digits = 4, caption = "Layer 1 metric summary")
+```
+
+# 6. Inspect fitted latent models
+
+## 6.1 Available fitted latent blocks
+
+```{r layer1-model-blocks}
+names(obj$model$layer1)
+```
+
+## 6.2 Example block details
+
+```{r layer1-first-block}
+first_block <- names(obj$model$layer1)[1]
+cat("Example latent block:", first_block, "\n")
+
+obj$model$layer1[[first_block]]$best_degree
+str(obj$model$layer1[[first_block]], max.level = 1)
+```
+
+## 6.3 Selected polynomial degree by latent block
+
+```{r best-degree-summary}
+best_degree_summary <- sapply(obj$model$layer1, function(x) x$best_degree)
+best_degree_table <- data.frame(
+  latent_block = names(best_degree_summary),
+  best_degree = as.integer(best_degree_summary),
+  row.names = NULL
+)
+
+kable(best_degree_table, caption = "Selected polynomial degree for each latent block")
+```
+
+# 7. Visual diagnostics for Layer 1
+
+## 7.1 Input design: training split
+
+```{r plot-input-train-scatter}
+plot(obj, type = "input", split = "train", style = "scatter")
+```
+
+```{r plot-input-train-profile}
+plot(obj, type = "input", split = "train", style = "profile")
+```
+
+## 7.2 Input design: test split
+
+```{r plot-input-test-weighted}
+plot(obj, type = "input", split = "test", style = "weighted")
+```
+
+```{r plot-input-test-profile}
+plot(obj, type = "input", split = "test", style = "weighted_profile")
+```
+
+## 7.3 Latent diagnostics: training split
+
+```{r plot-latent-train-default}
+plot(obj, type = "latent", split = "train", latent_name = "Z4")
+```
+
+```{r plot-latent-train-error}
+plot(obj, type = "latent", split = "train", latent_name = "Z4", style = "error")
+```
+
+## 7.4 Latent diagnostics: test split
+
+```{r plot-latent-test-default}
+plot(obj, type = "latent", split = "test", latent_name = "Z4")
+```
+
+# 8. Save reporting tables
+
+## 8.1 BIC table
+
+```{r report-bic-table}
+bic_table <- obj$fit$layer1$bic_scores
+kable(bic_table, caption = "Stored BIC table")
+```
+
+## 8.2 Metric table
+
+```{r report-metric-table}
+metric_table <- obj$fit$layer1$metrics
+kable(metric_table, digits = 4, caption = "Stored metric table")
+```
+
+# 9. Fit Layer 2: latent to output
+
+This step fits the output model using the current latent representation.
+
+```{r fit-layer2}
+obj <- fit_output(obj)
+```
+
+# 10. Output diagnostics
+
+```{r plot-output-fit}
+plot(obj, type = "output")
+```

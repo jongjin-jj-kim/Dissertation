@@ -1,0 +1,149 @@
+% =========================
+% 01_intro.tex
+% =========================
+
+\section{Introduction \& Motivation}
+
+\begin{frame}{Why Uncertainty Quantification in Partially Observed Systems?}
+
+\begin{itemize}
+  \item Important quantities of interest are often \textbf{not directly observable}
+  \item Instead, we rely on \textbf{noisy, indirect, and heterogeneous observations}
+  \item In high-stakes settings, prediction alone is not sufficient:
+  \begin{itemize}
+    \item Engineering safety and system reliability
+    \item Clinical monitoring and treatment decision-making
+  \end{itemize}
+  \item \textbf{Uncertainty Quantification (UQ)} is essential for reliable inference and decision-making
+\end{itemize}
+
+\vspace{0.3cm}
+
+\centering
+\includegraphics[width=0.9\linewidth]{figs/diagram/uq_engineering_clinical.png}
+
+\end{frame}
+
+\begin{frame}{Limitations of Direct Input--Output Modeling}
+
+\begin{itemize}
+  \item Most methods assume a \textbf{direct mapping}
+  \item This assumes the system is \textbf{fully observed}
+  \item In reality:
+  \begin{itemize}
+    \item Key states are \textbf{latent}
+    \item Observations are \textbf{noisy and indirect}
+  \end{itemize}
+\end{itemize}
+
+\vspace{0.2cm}
+
+\centering
+\includegraphics[width=0.9\textwidth]{figs/diagram/traditional_real_comparison.png}
+
+\vspace{0.1cm}
+
+\end{frame}
+
+
+\begin{frame}{Reframing the Problem: Latent Structure}
+
+\begin{itemize}
+  \item The system is not fully observed
+  \item Instead, it involves a \textbf{latent state}
+  \item $\mathbf{Z}$ represents the \textbf{hidden system state}
+  \item Observations provide only \textbf{indirect and noisy information}
+\end{itemize}
+
+\vspace{0.2cm}
+
+\centering
+\includegraphics[width=0.95\textwidth]{figs/diagram/latent_concept_engine.png}
+
+\end{frame}
+
+\begin{frame}{Multi-Fidelity Observations}
+
+\begin{itemize}
+  \item Latent states are not directly observed
+  \item Instead, we observe \textbf{multiple indirect signals}
+  
+  \vspace{0.2cm}
+  
+  \item These observations differ in \textbf{Quality (noise level)} and \textbf{Cost (data acquisition)}
+  
+  \vspace{0.2cm}
+  
+  \item \textbf{Higher fidelity typically comes with higher cost}
+  
+  \vspace{0.2cm}
+  
+  \item Example: Medical imaging (MRI)
+  \begin{itemize}
+    \item Low resolution: faster, cheaper, noisier
+    \item High resolution: slower, expensive, more accurate
+  \end{itemize}
+  
+\end{itemize}
+
+\vspace{0.25cm}
+
+\centering
+\includegraphics[width=0.9\textwidth]{figs/diagram/mri_multifidelity.png}
+
+\end{frame} 
+
+
+\begin{frame}{Key Challenge}
+
+\begin{itemize}
+
+  \item Modern systems (e.g., Digital Twins) rely on \textbf{multiple sensors}:
+  \begin{itemize}
+    \item Different quality (low vs high fidelity)
+    \item Different cost and availability
+  \end{itemize}
+
+  \vspace{0.2cm}
+
+  \item These measurements are \textbf{indirect observations of a latent system state}
+
+  \vspace{0.2cm}
+
+  \item \textbf{Critical challenge:}
+  \begin{itemize}
+    \item How do we \textbf{consistently integrate multi-fidelity data}?
+    \item How do we \textbf{recover the true latent state}?
+    \item How do we \textbf{update the system as new data arrives}?
+  \end{itemize}
+
+  \vspace{0.2cm}
+
+  \item \textbf{Limitation of existing approaches:}
+  \begin{itemize}
+    \item Fail to maintain consistency across fidelities
+    \item Provide poorly calibrated uncertainty
+    \item Do not support reliable sequential updating
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Research Goal}
+
+\begin{block}{Goal}
+Enable reliable latent state estimation and prediction 
+in multi-fidelity systems under uncertainty
+\end{block}
+
+\vspace{0.3cm}
+
+\begin{itemize}
+  \item How can we \textbf{recover latent system states} from indirect observations?
+  \item How can we \textbf{consistently integrate multi-fidelity data}?
+  \item How can we \textbf{provide calibrated uncertainty for prediction}?
+  \item How can we \textbf{update predictions as new data arrives}?
+\end{itemize}
+
+\end{frame}

@@ -1,0 +1,98 @@
+% =========================
+% style/theme.tex
+% =========================
+
+\mode<presentation>
+
+% -------------------------
+% Basic packages used by slides
+% -------------------------
+\usepackage{algorithm2e}
+\usepackage{array}
+\usepackage{xcolor}
+
+% -------------------------
+% Theme setup
+% -------------------------
+\setbeamertemplate{frametitle continuation}[from second]
+\usecolortheme{dolphin}
+\useinnertheme[shadow=true]{rounded}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{caption}[numbered]
+
+% -------------------------
+% Font / spacing
+% -------------------------
+\linespread{1.2}
+\setbeamercovered{transparent}
+\setbeamerfont{footnote}{size=\tiny}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{itemize/enumerate subbody}{family=\sffamily, size={\fontsize{10}{10}}}
+\setbeamertemplate{itemize/enumerate body begin}{\scriptsize}
+\setbeamertemplate{itemize/enumerate subbody begin}{\scriptsize}
+
+% -------------------------
+% UCF colors
+% -------------------------
+\definecolor{ucfGold}{RGB}{255,202,6}
+\definecolor{ucfGoldHalf}{RGB}{255,229,131}
+\definecolor{ucfGoldQuarter}{RGB}{254,242,193}
+
+\definecolor{ucfBlack}{RGB}{0,0,0}
+\definecolor{ucfBlackHalf}{RGB}{127,127,127}
+\definecolor{ucfBlackQuarter}{RGB}{191,191,191}
+
+\definecolor{whiteSlight}{RGB}{244,244,244}
+
+% -------------------------
+% Beamer color settings
+% -------------------------
+\setbeamercolor{footline}{bg=ucfGoldHalf}
+\setbeamercolor{frametitle}{bg=ucfBlack,fg=ucfGold}
+\setbeamercolor{title}{bg=ucfBlack,fg=ucfGold}
+\setbeamercolor{titlelike}{parent=palette primary}
+
+\setbeamercolor{palette primary}{use=structure,fg=white,bg=structure.fg}
+\setbeamercolor{palette secondary}{use=structure,fg=white,bg=structure.fg!75!black}
+\setbeamercolor{palette tertiary}{use=structure,fg=white,bg=structure.fg!50!black}
+\setbeamercolor{palette quaternary}{fg=white,bg=black}
+
+\setbeamercolor{block title}{bg=ucfBlack,fg=ucfGold}
+\setbeamercolor*{block title example}{use={normal text,example text},bg=white,fg=ucfBlack}
+
+\setbeamercolor{fine separation line}{}
+\setbeamercolor{item projected}{fg=white}
+\setbeamercolor{palette sidebar primary}{use=normal text,fg=normal text.fg}
+\setbeamercolor{palette sidebar quaternary}{use=structure,fg=structure.fg}
+\setbeamercolor{palette sidebar secondary}{use=structure,fg=structure.fg}
+\setbeamercolor{palette sidebar tertiary}{use=normal text,fg=normal text.fg}
+\setbeamercolor{section in sidebar}{fg=brown}
+\setbeamercolor{section in sidebar shaded}{fg=gray}
+\setbeamercolor{separation line}{}
+\setbeamercolor{sidebar}{bg=ucfBlack}
+\setbeamercolor{sidebar}{parent=palette primary}
+\setbeamercolor{structure}{fg=ucfBlack}
+
+% -------------------------
+% Custom footline
+% -------------------------
+\makeatletter
+\newcommand{\frameofframes}{/}
+\newcommand{\setframeofframes}[1]{\renewcommand{\frameofframes}{#1}}
+
+\setbeamertemplate{footline}
+{
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}
+  \end{beamercolorbox}
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm plus1fil]{author in head/foot}
+    \leavevmode{\usebeamerfont{author in head/foot}\insertshortauthor}
+    \hfill
+    {\usebeamerfont{frame number}\usebeamercolor[fg]{frame number}\insertframenumber~\frameofframes~\inserttotalframenumber}
+  \end{beamercolorbox}
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}
+  \end{beamercolorbox}
+}
+\makeatother
+
+\mode<all>

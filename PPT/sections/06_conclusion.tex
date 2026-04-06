@@ -1,0 +1,70 @@
+% =========================
+% 06_conclusion.tex
+% =========================
+
+\section{Conclusion}
+
+% -------------------------
+\begin{frame}{Summary}
+\begin{itemize}
+  \item Proposed a \textbf{Bayesian latent-variable framework} for uncertainty quantification
+  \item Structured modeling:
+  \begin{itemize}
+    \item Input $\X$ → Latent $\Z$ → Output $\W$
+  \end{itemize}
+  \item Incorporated:
+  \begin{itemize}
+    \item multi-fidelity observations
+    \item two-stage surrogate modeling (PCE + polynomial)
+  \end{itemize}
+  \item Enabled:
+  \begin{itemize}
+    \item latent inference
+    \item uncertainty-aware prediction
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+% -------------------------
+\begin{frame}{Key Takeaways}
+\begin{itemize}
+  \item Latent-variable modeling provides a structured way to handle complex systems
+  \item Multi-fidelity data improves latent estimation
+  \item Prediction performance depends on latent quality
+  \item \textbf{Calibration introduces a trade-off:}
+  \begin{itemize}
+    \item improves latent recovery
+    \item does not always improve output prediction
+  \end{itemize}
+\end{itemize}
+
+\vspace{0.5em}
+\begin{itemize}
+  \item \textbf{Main message:}
+  \begin{itemize}
+    \item Explicit modeling of latent structure leads to both advantages and trade-offs
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+% -------------------------
+\begin{frame}{Future Work}
+\begin{itemize}
+  \item Extend to higher-dimensional latent structures
+  \item Apply to real-world systems:
+  \begin{itemize}
+    \item healthcare
+    \item engineering systems
+  \end{itemize}
+  \item Improve computational efficiency:
+  \begin{itemize}
+    \item variational inference
+    \item scalable MCMC
+  \end{itemize}
+  \item Develop theoretical guarantees:
+  \begin{itemize}
+    \item identifiability
+    \item convergence properties
+  \end{itemize}
+\end{itemize}
+\end{frame}

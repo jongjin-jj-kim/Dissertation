@@ -1,0 +1,71 @@
+\documentclass{beamer}
+\usepackage{lmodern}
+\usefonttheme{professionalfonts}
+
+% =========================
+% Style / Custom
+% =========================
+\input{style/theme}
+\input{style/macros}
+
+% =========================
+% Bibliography
+% =========================
+\usepackage[backend=biber]{biblatex}
+\addbibresource{bib/references.bib}
+
+% =========================
+% Title Info
+% =========================
+\title[A Bayesian Latent UQ]{A Bayesian Latent Variable Framework for Multi-Fidelity Uncertainty Quantification}
+\author[Jongjin Kim]{Jongjin Kim}
+\institute[UCF]{Department of Statistics and Data Science, University of Central Florida}
+\date{\today}
+
+% =========================
+% Document Start
+% =========================
+\begin{document}
+
+% -------------------------
+% Title Page
+% -------------------------
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% -------------------------
+% Outline
+% -------------------------
+\begin{frame}{Outline}
+    \tableofcontents
+\end{frame}
+
+% =========================
+% Sections
+% =========================
+\input{sections/01_intro}
+\input{sections/02_problem}
+\input{sections/03_framework}
+\input{sections/04_method}
+\input{sections/05_results}
+\input{sections/06_conclusion}
+
+% =========================
+% References
+% =========================
+\begin{frame}[allowframebreaks]{References}
+    \tiny
+    \printbibliography
+\end{frame}
+
+% =========================
+% Closing
+% =========================
+\begin{frame}{Closing}
+    \centering
+    \Huge{Thank you!}\\[0.3cm]
+    \Large{Questions?}
+\end{frame}
+
+\end{document}

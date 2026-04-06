@@ -1,0 +1,98 @@
+name: scenario1_independent
+type: static
+
+# --------------------------------------------------
+# [한글 주석]
+# latent 구조: independent (각 latent는 서로 직접 의존 없음)
+# --------------------------------------------------
+latent_structure: independent
+control: false
+time_dependent: false
+
+# --------------------------------------------------
+# Input (X)
+# --------------------------------------------------
+input:
+  dimension: 2
+  distributions:
+    X1:
+      type: normal
+      mean: 0
+      sd: 1
+    X2:
+      type: uniform
+      min: -1
+      max: 1
+
+# --------------------------------------------------
+# Latent variables (Z)
+# --------------------------------------------------
+scenario_name: scenario1_deterministic_latent
+
+latent:
+  variables:
+    Z1:
+      func: h1
+      args:
+        a1: 2
+        a2: 3
+      process_noise:
+        type: none
+
+    Z2:
+      func: h2
+      args:
+        a1: 1
+        a2: 1
+      process_noise:
+        type: none
+
+    Z3:
+      func: h3
+      args:
+        a1: 1
+        a2: 1
+        b1: 0.5
+        c1: 0.3
+        c2: 0.3
+      process_noise:
+        type: none
+
+    Z4:
+      func: h5
+      args:
+        threshold: 0
+      process_noise:
+        type: none
+
+# --------------------------------------------------
+# Output (W)
+# --------------------------------------------------
+output:
+  func: g
+  args:
+    a: [1, 1, 1, 1]
+    b: [0, 0, 0, 0]
+    interaction:
+      - [0, 0.5, 0, 0]
+      - [0, 0, 1.0, 0]
+      - [0, 0, 0, 0.3]
+      - [0, 0, 0, 0]
+    c: 0
+  noise:
+    type: none
+
+
+
+# --------------------------------------------------
+# Multi-fidelity observations
+# --------------------------------------------------
+fidelity:
+  shape:
+    L: 4
+    M: 16
+    H: 64
+  rate:
+    L: 1
+    M: 2
+    H: 4

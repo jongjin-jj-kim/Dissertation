@@ -1,0 +1,62 @@
+name: scenario2_dynamic_control
+type: dynamic
+
+# --------------------------------------------------
+# [한글 주석]
+# dynamic latent + control 포함
+# --------------------------------------------------
+latent_structure: dynamic
+control: true
+time_dependent: true
+
+# --------------------------------------------------
+# Input (X_t)
+# --------------------------------------------------
+input:
+  dimension: 1
+  distributions:
+    X1:
+      type: normal
+      mean: 0
+      sd: 1
+
+# --------------------------------------------------
+# Control variable (U_t)
+# --------------------------------------------------
+control_variable:
+  type: binary   # 0 = no treatment, 1 = treatment
+  switch_time: 20
+
+# --------------------------------------------------
+# Latent dynamics
+# --------------------------------------------------
+latent:
+  dimension: 1
+  evolution:
+    rho: 0.7
+    function: "0.5 * sin(X1)"
+    control_effect: "0.8 * U_t"
+  noise_sd: 0.1
+
+# --------------------------------------------------
+# Output (pharmacometric-style sigmoid + decay)
+# --------------------------------------------------
+output:
+  type: sigmoid_exponential
+  parameters:
+    E0: 1.0
+    Emax: 2.0
+    EC50: 1.0
+    decay_rate: 0.05
+  noise_sd: 0.1
+
+# --------------------------------------------------
+# Multi-fidelity
+# --------------------------------------------------
+fidelity:
+  L:
+    noise_sd: 0.5
+  M:
+    noise_sd: 0.2
+  H:
+    noise_sd: 0.05

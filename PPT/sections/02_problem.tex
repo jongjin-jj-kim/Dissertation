@@ -1,0 +1,228 @@
+% =========================
+% 02_problem.tex
+% =========================
+
+\section{Problem Setup}
+
+% -------------------------
+\begin{frame}{Problem Setup: Latent Structure}
+
+\begin{itemize}
+  \item We consider a system with three components:
+  \begin{itemize}
+    \item Inputs $\X$
+    \item Latent variables $\Z$
+    \item Output $\W$
+  \end{itemize}
+
+  \item The system follows a structured relationship:
+  \[
+    \Z = \ftrue(\X), \qquad \W = \gtrue(\Z)
+  \]
+
+  \item The key challenge is that $\Z$ is \textbf{not directly observable}
+
+  \item Instead, we only observe indirect and noisy information about $\Z$
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Problem Setup: Latent Process}
+
+\begin{columns}[T]
+
+\begin{column}{0.48\textwidth}
+\textbf{Deterministic Latent Process}
+
+\[
+  \Z = \ftrue(\X), \quad \W = \gtrue(\Z)
+\]
+
+\begin{itemize}
+  \item Latent state is a fixed function of input
+  \item No intrinsic randomness in $\Z$
+  \item Uncertainty arises from observation and estimation
+\end{itemize}
+
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\textbf{Stochastic Latent Process}
+
+\[
+  \Z = \ftrue(\X) + \epsilon_Z, \quad
+  \W = \gtrue(\Z) + \epsilon_W
+\]
+
+\begin{itemize}
+  \item Latent state includes process variability
+  \item Captures intrinsic system uncertainty
+  \item Uncertainty propagates through the system
+\end{itemize}
+
+\end{column}
+
+\end{columns}
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item In both cases, the latent state $\Z$ is not directly observable
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Problem Setup: Observation Model}
+
+\begin{itemize}
+  \item The latent state $\Z$ is not directly observable
+  \item Instead, we observe noisy measurements at different fidelity levels
+\end{itemize}
+
+\vspace{0.5em}
+
+\[
+  \Z_{\theta} = \Z + \epsilon_{\theta}, 
+  \qquad 
+  \epsilon_{\theta} \sim \Normal(0, \sigma_{\theta}^2 I),
+  \quad 
+  \theta \in \{L, M, H\}
+\]
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Each observation provides partial information about $\Z$
+  \item Measurement quality varies across fidelity levels
+  \[
+    \sigma_L^2 > \sigma_M^2 > \sigma_H^2
+  \]
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Problem Setup: Data and Assumptions}
+
+\textbf{Observed Data (Training Phase)}
+\begin{itemize}
+  \item Inputs $\X$
+  \item Multi-fidelity observations $\{\Z_{\theta}\}$
+  \item Output $\W$
+\end{itemize}
+
+\vspace{0.5em}
+
+\[
+  \mathcal{D}_{\text{train}} = (\X, \{\Z_{\theta}\}, \W)
+\]
+
+\vspace{0.5em}
+
+\textbf{Modeling Assumptions}
+\begin{itemize}
+  \item Latent variables $\Z$ are unobserved
+  \item Observation noise depends on fidelity level $\theta$
+  \item Functional mappings $\ftrue$ and $\gtrue$ are unknown
+\end{itemize}
+
+\vspace{0.5em}
+
+\textbf{Statistical Specification}
+\begin{itemize}
+  \item Prior distributions are introduced for:
+  \begin{itemize}
+    \item surrogate model parameters
+    \item fidelity-specific noise levels
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Problem Setup: Statistical Requirements}
+
+\begin{itemize}
+  \item The proposed framework must satisfy the following requirements:
+\end{itemize}
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item \textbf{Latent state inference}
+  \begin{itemize}
+    \item Recover unobserved latent variables $\Z$ from indirect observations
+  \end{itemize}
+
+  \item \textbf{Multi-fidelity integration}
+  \begin{itemize}
+    \item Combine information from different fidelity levels in a coherent way
+  \end{itemize}
+
+  \item \textbf{Uncertainty quantification}
+  \begin{itemize}
+    \item Quantify uncertainty in both $\Z$ and $\W$
+  \end{itemize}
+
+  \item \textbf{Calibration and consistency}
+  \begin{itemize}
+    \item Ensure predictions are consistent with observed data
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Problem Setup: Identifiability}
+
+\begin{itemize}
+  \item A key challenge is the identifiability of latent variables $\Z$
+  
+  \item Different latent representations may produce the same output $\W$
+
+  \item Without proper structure, the model may:
+  \begin{itemize}
+    \item fail to recover meaningful latent states
+    \item produce ambiguous interpretations
+  \end{itemize}
+
+  \item $\Rightarrow$ A structured modeling framework is required
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Problem Setup: Requirements for Statistical Modeling}
+
+\begin{itemize}
+  \item The modeling framework must provide:
+\end{itemize}
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item \textbf{Regularization through prior specification}
+  \begin{itemize}
+    \item Control model complexity in surrogate representations
+  \end{itemize}
+
+  \item \textbf{Fidelity-specific noise modeling}
+  \begin{itemize}
+    \item Capture heterogeneous noise across $\theta \in \{L, M, H\}$
+  \end{itemize}
+
+  \item \textbf{Scalable inference}
+  \begin{itemize}
+    \item Enable efficient estimation in high-dimensional settings
+  \end{itemize}
+
+  \item \textbf{Interpretable structure}
+  \begin{itemize}
+    \item Maintain clear separation between input, latent, and output layers
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+

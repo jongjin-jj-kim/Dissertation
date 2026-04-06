@@ -1,0 +1,730 @@
+% =========================
+% 03_framework.tex
+% =========================
+
+\section{Framework}
+
+\begin{frame}{Why Latent Structure?}
+
+\begin{itemize}
+  \item Direct modeling:
+  \[
+    \X \rightarrow \W
+  \]
+  ignores hidden system structure
+
+  \item Introducing latent variables $\Z$ enables:
+  \begin{itemize}
+    \item interpretable system representation
+    \item separation of process and observation uncertainty
+    \item structured uncertainty propagation
+  \end{itemize}
+
+  \item $\Rightarrow$ We adopt a two-stage modeling strategy:
+  \[
+    \X \rightarrow \Z \rightarrow \W
+  \]
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Bayesian Latent Surrogate Framework}
+\begin{itemize}
+  \item We consider a structured system with three layers:
+  \[
+    \X \rightarrow \Z \rightarrow \W
+  \]
+  \item \textbf{Inputs} $\X$ are observed, but \textbf{latent states} $\Z$ are not directly observable.
+  \item Instead, latent states are measured indirectly through \textbf{multi-fidelity observations}.
+  \item Our goal is to infer $\Z$ and predict $\W$ while quantifying uncertainty throughout the process.
+\end{itemize}
+
+\vspace{0.5em}
+\centering
+\rule{0.78\textwidth}{0.28\textwidth}\\
+{\scriptsize Placeholder: overall framework diagram}
+\end{frame}
+
+% -------------------------
+\begin{frame}{Overall Structure: Input -- Latent -- Output}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Layered structure}
+\[
+  \X \in \mathbb{R}^{\dx}
+  \quad\longrightarrow\quad
+  \Z \in \mathbb{R}^{\dz}
+  \quad\longrightarrow\quad
+  \W \in \mathbb{R}
+\]
+
+\begin{itemize}
+  \item $\X$: observed inputs
+  \item $\Z$: hidden internal states
+  \item $\W$: output of interest
+\end{itemize}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\textbf{Key idea}
+\begin{itemize}
+  \item Direct modeling $\X \to \W$ may ignore important hidden structure.
+  \item Introducing $\Z$ improves:
+  \begin{itemize}
+    \item interpretability
+    \item structural modeling
+    \item uncertainty decomposition
+  \end{itemize}
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.5em}
+\centering
+\rule{0.75\textwidth}{0.22\textwidth}\\
+{\scriptsize Placeholder: $X \to Z \to W$ conceptual diagram}
+\end{frame}
+
+% -------------------------
+\begin{frame}{Multi-Fidelity Observations of Latent Variables}
+\begin{itemize}
+  \item The true latent state $\Z$ is not directly observed.
+  \item Instead, we observe noisy proxies at fidelity level $\theta \in \{L, M, H\}$:
+  \[
+    \Ztheta = \Z + \epsilon_\theta,
+    \qquad
+    \epsilon_\theta \sim \Normal(0,\sigma_\theta^2 I)
+  \]
+  \item Fidelity ordering reflects measurement quality:
+  \[
+    \E[\sigma_L^2] > \E[\sigma_M^2] > \E[\sigma_H^2]
+  \]
+  \item Higher fidelity means less noise, but typically at higher cost.
+\end{itemize}
+
+\vspace{0.5em}
+\centering
+\rule{0.78\textwidth}{0.24\textwidth}\\
+{\scriptsize Placeholder: L/M/H latent observation diagram}
+\end{frame}
+
+% -------------------------
+\begin{frame}{Two-Stage Surrogate Strategy}
+\begin{itemize}
+  \item The full system is decomposed into two mappings:
+  \[
+    \Z = \ftrue(\X),
+    \qquad
+    \W = \gtrue(\Z)
+  \]
+  \item Since both mappings are unknown, we approximate them with surrogate models.
+  \item Our strategy:
+  \begin{enumerate}
+    \item \textbf{Layer 1:} model $\X \to \Z$
+    \item \textbf{Layer 2:} model $\Z \to \W$
+  \end{enumerate}
+  \item This decomposition matches the latent structure of the problem.
+\end{itemize}
+
+\vspace{0.5em}
+\centering
+\rule{0.8\textwidth}{0.22\textwidth}\\
+{\scriptsize Placeholder: two-stage framework diagram}
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 1: Latent Surrogate Model}
+
+\begin{itemize}
+  \item Latent state is modeled using a surrogate:
+\end{itemize}
+
+\[
+  \mathbf{Z} = \Psi \beta
+\]
+
+\begin{itemize}
+  \item Multi-fidelity observations:
+\end{itemize}
+
+\[
+  \mathbf{Z}^{(\theta)} = \mathbf{Z} + \varepsilon^{(\theta)},
+  \qquad
+  \varepsilon^{(\theta)} \sim \Normal(0,\tau_\theta^{-1} I)
+\]
+
+\begin{itemize}
+  \item $\Psi$: basis expansion (PCE)
+  \item $\beta$: surrogate coefficients
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 1: Prior Specification}
+
+\begin{itemize}
+  \item Priors on surrogate coefficients:
+  \[
+    \beta \sim \Normal(\mu_\beta^{(0)}, \Sigma_\beta^{(0)})
+  \]
+
+  \item Priors on noise precision:
+  \[
+    \tau_\theta \sim \text{Gamma}(a_\theta, b_\theta)
+  \]
+
+  \item These priors:
+  \begin{itemize}
+    \item regularize the surrogate model
+    \item capture fidelity-specific uncertainty
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 1: Posterior Distribution}
+
+\begin{itemize}
+  \item The posterior combines prior and observed data:
+\end{itemize}
+
+\[
+  p(\mathbf{Z}, \beta,\{\tau_\theta\}\mid \{\mathbf{Z}^{(\theta)}\},\mathbf{X})
+\]
+
+\[
+  \propto
+  \Bigg[
+  \prod_{\theta}
+  p(\mathbf{Z}^{(\theta)} \mid \mathbf{Z},\tau_\theta)
+  p(\tau_\theta)
+  \Bigg]
+  p(\mathbf{Z} \mid \mathbf{X}, \beta)\, p(\beta)
+\]
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Latent variables $\mathbf{Z}$ are inferred jointly with model parameters
+  \item Multi-fidelity observations contribute through precision-weighted likelihood
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 1: Conditional Posterior Updates}
+
+\begin{itemize}
+  \item Under Gaussian assumptions, conditional posteriors admit closed-form updates
+\end{itemize}
+
+\vspace{0.5em}
+
+\textbf{Surrogate coefficients:}
+\[
+  \beta \mid \cdot \sim \Normal(\mu_\beta, \Sigma_\beta)
+\]
+
+\[
+  \Sigma_\beta^{-1}
+  =
+  (\Sigma_\beta^{(0)})^{-1}
+  +
+  \sum_{\theta} \tau_\theta \Psi^\top \Psi
+\]
+
+\[
+  \mu_\beta
+  =
+  \Sigma_\beta
+  \left[
+    (\Sigma_\beta^{(0)})^{-1}\mu_\beta^{(0)}
+    +
+    \sum_{\theta} \tau_\theta \Psi^\top \mathbf{Z}^{(\theta)}
+  \right]
+\]
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item $\tau_\theta \mid \cdot$ follows a Gamma distribution
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 1: EM Algorithm for Latent Inference}
+
+\textbf{Goal:} Estimate $\mathbf{Z}$, $\beta$, and $\tau_\theta$
+
+\vspace{0.5em}
+
+\textbf{E-step:}
+\[
+  \mathbf{Z}^{(t)} =
+  \mathbb{E}[\mathbf{Z} \mid \mathbf{X}, \{\mathbf{Z}^{(\theta)}\}, 
+  \beta^{(t-1)}, \tau_\theta^{(t-1)}]
+\]
+
+\vspace{0.5em}
+
+\textbf{M-step:}
+\begin{itemize}
+  \item Update surrogate coefficients:
+  \[
+    \beta^{(t)} = \arg\min_{\beta} 
+    \| \mathbf{Z}^{(t)} - \Psi \beta \|^2
+  \]
+
+  \item Update noise precision:
+  \[
+    \tau_\theta^{(t)} =
+    \frac{1}{\mathbb{E}[\| \mathbf{Z}^{(\theta)} - \mathbf{Z}^{(t)} \|^2]}
+  \]
+\end{itemize}
+
+\vspace{0.5em}
+
+\textbf{Repeat until convergence}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 2: Output Model}
+
+\begin{itemize}
+  \item The output is modeled as a function of latent variables:
+\end{itemize}
+
+\[
+  \W = \ghat(\mathbf{Z}) + \epsilon_W
+\]
+
+\[
+  \W = \gamma_0 + \sum_{j=1}^{\dz}\gamma_j Z_j
+  + \sum_{j \le k}\gamma_{jk} Z_j Z_k + \epsilon_W
+\]
+
+\[
+  \epsilon_W \sim \Normal(0, \tau_W^{-1})
+\]
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Captures main and interaction effects of latent variables
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 2: Prior Specification}
+
+\begin{itemize}
+  \item Priors on regression coefficients:
+\[
+  \gamma \sim \Normal(0, \Sigma_\gamma)
+\]
+
+  \item Prior on noise precision:
+\[
+  \tau_W \sim \text{Gamma}(a_W, b_W)
+\]
+
+  \item These priors:
+  \begin{itemize}
+    \item regularize polynomial expansion
+    \item control overfitting
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 2: Posterior Distribution}
+
+\begin{itemize}
+  \item The posterior is given by:
+\end{itemize}
+
+\[
+  p(\gamma, \tau_W, \mathbf{Z} \mid \W)
+\]
+
+\[
+  \propto
+  p(\W \mid \mathbf{Z}, \gamma, \tau_W)
+  p(\gamma)
+  p(\tau_W)
+\]
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Latent uncertainty from Layer 1 propagates into Layer 2
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 2: Conditional Posterior Updates}
+
+\begin{itemize}
+  \item Conditional posteriors:
+\end{itemize}
+
+\[
+  \gamma \mid \cdot \sim \Normal(\mu_\gamma, \Sigma_\gamma)
+\]
+
+\[
+  \tau_W \mid \cdot \sim \text{Gamma}(a_W^\ast, b_W^\ast)
+\]
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Posterior depends on latent samples $\mathbf{Z}$
+  \item Uncertainty is propagated through the model
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Layer 2: Inference Algorithm}
+
+\begin{itemize}
+  \item Posterior inference is performed via sampling
+\end{itemize}
+
+\begin{enumerate}
+  \item Sample latent variables $\mathbf{Z}$ (if needed)
+  \item Sample regression coefficients $\gamma$
+  \item Sample noise precision $\tau_W$
+\end{enumerate}
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Linear case: Gibbs sampling
+  \item Nonlinear case: Metropolis-within-Gibbs
+\end{itemize}
+
+\end{frame}
+
+
+
+% % -------------------------
+% \begin{frame}{Layer 1: Surrogate for Input to Latent Mapping}
+% \begin{itemize}
+%   \item The first layer models the relationship between inputs and latent states:
+%   \[
+%     \Z \approx \fhat(\X)
+%   \]
+%   \item We use \textbf{Polynomial Chaos Expansion (PCE)} as the main surrogate:
+%   \[
+%     Z_j \approx \sum_{\alpha} \beta_{j,\alpha}\,\psi_{\alpha}(\X),
+%     \qquad j=1,\dots,\dz
+%   \]
+%   \item Why PCE?
+%   \begin{itemize}
+%     \item matches known input distributions
+%     \item interpretable basis expansion
+%     \item efficient uncertainty propagation
+%   \end{itemize}
+% \end{itemize}
+
+% \vspace{0.5em}
+% \centering
+% \rule{0.76\textwidth}{0.22\textwidth}\\
+% {\scriptsize Placeholder: Layer 1 / PCE illustration}
+% \end{frame}
+
+% \begin{frame}{Layer 1: Prior Specification}
+
+% \begin{itemize}
+%   \item We place priors on the PCE coefficients:
+%   \[
+%     \beta_{j,\alpha} \sim \mathcal{N}(0, \tau_\beta^{-1})
+%   \]
+
+%   \item Priors are also introduced for noise precision:
+%   \[
+%     \tau_\theta = \frac{1}{\sigma_\theta^2}
+%   \]
+
+%   \item These priors:
+%   \begin{itemize}
+%     \item regularize the surrogate model
+%     \item capture fidelity-specific uncertainty
+%   \end{itemize}
+% \end{itemize}
+
+% \end{frame}
+
+% \begin{frame}{Layer 1: Posterior Distribution}
+
+% \begin{itemize}
+%   \item The posterior combines prior and observed data:
+%   \[
+%     p(\beta, \tau_\theta, \Z \mid \mathcal{D})
+%   \]
+
+%   \item Inference involves:
+%   \begin{itemize}
+%     \item estimating latent variables $\Z$
+%     \item updating surrogate coefficients $\beta$
+%     \item estimating noise precision $\tau_\theta$
+%   \end{itemize}
+% \end{itemize}
+
+% \end{frame}
+
+% \begin{frame}{Layer 1: Posterior Characterization}
+
+% \begin{itemize}
+%   \item Under Gaussian assumptions, conditional posteriors admit closed-form updates
+
+%   \item Posterior distributions:
+%   \begin{itemize}
+%     \item $\beta \mid \cdot$ follows a Gaussian distribution
+%     \item $\tau_\theta \mid \cdot$ follows a Gamma distribution
+%   \end{itemize}
+
+%   \item This enables efficient Bayesian updating
+% \end{itemize}
+
+% \end{frame}
+
+% \begin{frame}{Layer 1: Inference Algorithm}
+
+% \begin{enumerate}
+%   \item Initialize parameters
+%   \item E-step: estimate latent variables $\Z$
+%   \item M-step: update noise precision $\tau_\theta$
+%   \item Update PCE coefficients $\beta$
+%   \item Iterate until convergence
+% \end{enumerate}
+
+% \end{frame}
+
+% % -------------------------
+% \begin{frame}{Layer 1: EM Algorithm for Latent Inference}
+
+% \textbf{Goal:} Estimate latent variables $\Z$, PCE coefficients $\beta$, and noise precision $\tau_\theta$
+
+% \vspace{0.5em}
+
+% \textbf{E-step:}
+% \begin{itemize}
+%   \item Estimate latent variables $\Z$ given current parameters
+%   \[
+%     \Z^{(t)} = \mathbb{E}[\Z \mid \X, \{\Z_\theta\}, \beta^{(t-1)}, \tau_\theta^{(t-1)}]
+%   \]
+% \end{itemize}
+
+% \vspace{0.5em}
+
+% \textbf{M-step:}
+% \begin{itemize}
+%   \item Update PCE coefficients $\beta$
+%   \[
+%     \beta^{(t)} = \arg\min_{\beta} \| \Z^{(t)} - \fhat(\X;\beta) \|^2
+%   \]
+
+%   \item Update noise precision $\tau_\theta$
+%   \[
+%     \tau_\theta^{(t)} = \frac{1}{\mathbb{E}[\| \Z_\theta - \Z^{(t)} \|^2]}
+%   \]
+% \end{itemize}
+
+% \vspace{0.5em}
+
+% \textbf{Repeat until convergence}
+
+% \end{frame}
+
+% % -------------------------
+% \begin{frame}{Layer 2: Surrogate for Latent to Output Mapping}
+% \begin{itemize}
+%   \item The second layer links latent states to the final output:
+%   \[
+%     \W \approx \ghat(\Z)
+%   \]
+%   \item We use a polynomial surrogate of the form
+%   \[
+%     \W \approx \gamma_0 + \sum_{j=1}^{\dz}\gamma_j Z_j
+%     + \sum_{j \le k}\gamma_{jk} Z_j Z_k
+%   \]
+%   \item This layer captures:
+%   \begin{itemize}
+%     \item main effects of latent variables
+%     \item interaction effects among latent blocks
+%     \item uncertainty in output prediction
+%   \end{itemize}
+% \end{itemize}
+
+% \vspace{0.5em}
+% \centering
+% \rule{0.76\textwidth}{0.22\textwidth}\\
+% {\scriptsize Placeholder: Layer 2 / polynomial output illustration}
+% \end{frame}
+
+% % -------------------------
+% \begin{frame}{Layer 1: Posterior Formulation}
+
+% \textbf{Latent surrogate model}
+% \[
+%   \mathbf{Z} \approx \Psi \beta,
+%   \qquad
+%   \mathbf{Z}^{(\theta)} = \Psi \beta + \varepsilon^{(\theta)},
+%   \qquad
+%   \varepsilon^{(\theta)} \sim \Normal(0,\tau_\theta^{-1} I)
+% \]
+
+% \vspace{0.5em}
+
+% \textbf{Prior specification}
+% \[
+%   \beta \sim \Normal(\mu_\beta^{(0)}, \Sigma_\beta^{(0)}),
+%   \qquad
+%   \tau_\theta \sim \text{Gamma}(a_\theta, b_\theta)
+% \]
+
+% \vspace{0.5em}
+
+% \textbf{Posterior distribution}
+% \[
+%   p(\beta,\{\tau_\theta\}\mid \{\mathbf{Z}^{(\theta)}\},\mathbf{X})
+%   \propto
+%   \Bigg[
+%   \prod_{\theta \in \{L,M,H\}}
+%   p\!\left(\mathbf{Z}^{(\theta)} \mid \mathbf{X},\beta,\tau_\theta\right)
+%   p(\tau_\theta)
+%   \Bigg]
+%   p(\beta)
+% \]
+
+% \vspace{0.5em}
+
+% \begin{itemize}
+%   \item Under Gaussian priors, the conditional posterior of $\beta$ is Gaussian
+%   \item The conditional posterior of each $\tau_\theta$ is Gamma
+%   \item This enables efficient updating in Layer 1
+% \end{itemize}
+
+% \end{frame}
+
+% % -------------------------
+% \begin{frame}{Layer 1: Conditional Posterior of Surrogate Coefficients}
+
+% Given Gaussian priors and Gaussian fidelity likelihoods, the coefficient posterior is
+
+% \[
+%   \beta \mid \{\mathbf{Z}^{(\theta)}\}, \{\tau_\theta\}, \mathbf{X}
+%   \sim
+%   \Normal(\mu_\beta, \Sigma_\beta)
+% \]
+
+% with
+
+% \[
+%   \Sigma_\beta^{-1}
+%   =
+%   (\Sigma_\beta^{(0)})^{-1}
+%   +
+%   \sum_{\theta \in \{L,M,H\}}
+%   \tau_\theta \Psi^\top \Psi
+% \]
+
+% \[
+%   \mu_\beta
+%   =
+%   \Sigma_\beta
+%   \left[
+%     (\Sigma_\beta^{(0)})^{-1}\mu_\beta^{(0)}
+%     +
+%     \sum_{\theta \in \{L,M,H\}}
+%     \tau_\theta \Psi^\top \mathbf{Z}^{(\theta)}
+%   \right]
+% \]
+
+% \begin{itemize}
+%   \item The posterior mean pools information across fidelity levels
+%   \item Higher-precision observations contribute more strongly
+% \end{itemize}
+
+% \end{frame}
+
+% % -------------------------
+% \begin{frame}{Layer 1: Posterior Predictive Distribution}
+
+% For a new input $x^\ast$, the latent predictive distribution is
+
+% \[
+%   Z^\ast \mid x^\ast
+%   \sim
+%   \Normal\!\left(
+%     \psi(x^\ast)^\top \mu_\beta,\;
+%     \psi(x^\ast)^\top \Sigma_\beta \psi(x^\ast)
+%   \right)
+% \]
+
+% If a fidelity observation $Z^{(\theta)\ast}$ is also available, then
+
+% \[
+%   Z^\ast \mid x^\ast, Z^{(\theta)\ast}
+%   \sim
+%   \Normal(\mu_\ast^{(\theta)}, \Sigma_\ast^{(\theta)})
+% \]
+
+% where the update combines the surrogate prediction and the fidelity measurement
+% through precision weighting.
+
+% \end{frame}
+
+
+
+% -------------------------
+\begin{frame}{Bayesian Formulation}
+\begin{itemize}
+  \item The framework is fully Bayesian:
+  \begin{itemize}
+    \item prior distributions on surrogate coefficients
+    \item prior distributions on fidelity-specific noise levels
+    \item posterior inference for latent states and model parameters
+  \end{itemize}
+  \item This yields not only point estimates, but also \textbf{posterior uncertainty}.
+  \item In particular, we obtain:
+  \begin{itemize}
+    \item posterior distribution of $\Z$
+    \item posterior distribution of $\W$
+    \item predictive uncertainty for new inputs
+  \end{itemize}
+\end{itemize}
+
+\vspace{0.5em}
+\centering
+\rule{0.76\textwidth}{0.22\textwidth}\\
+{\scriptsize Placeholder: prior $\to$ posterior $\to$ prediction diagram}
+\end{frame}
+
+% -------------------------
+\begin{frame}{Why This Framework Matters}
+\begin{itemize}
+  \item The proposed framework is designed to satisfy key statistical requirements:
+  \begin{itemize}
+    \item \textbf{latent inference}
+    \item \textbf{uncertainty quantification}
+    \item \textbf{multi-fidelity integration}
+    \item \textbf{interpretable structure}
+    \item \textbf{scalable surrogate-based computation}
+  \end{itemize}
+  \item Rather than treating prediction as a black box, we explicitly model the hidden structure of the system.
+  \item This makes the framework suitable for complex systems where direct observation is not possible.
+\end{itemize}
+\end{frame}

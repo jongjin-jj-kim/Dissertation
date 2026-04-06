@@ -1,0 +1,229 @@
+% =========================
+% 05_results.tex
+% =========================
+
+\section{Results}
+
+% -------------------------
+\begin{frame}{Results Overview}
+
+\begin{itemize}
+  \item We evaluate the proposed framework under two scenarios:
+  \begin{itemize}
+    \item \textbf{Scenario 1:} Deterministic latent process
+    \item \textbf{Scenario 2:} Stochastic latent process
+  \end{itemize}
+
+  \item Each scenario includes:
+  \begin{itemize}
+    \item Linear system
+    \item Nonlinear system
+  \end{itemize}
+
+  \item Goal:
+  \begin{itemize}
+    \item assess prediction accuracy
+    \item evaluate uncertainty quantification
+    \item understand the role of calibration
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Experimental Setup}
+
+\begin{itemize}
+  \item Inputs:
+  \begin{itemize}
+    \item Mixed distributions (Normal, Uniform)
+  \end{itemize}
+
+  \item Multi-fidelity observations:
+  \begin{itemize}
+    \item Low, Medium, High fidelity sensors
+    \item Different noise levels
+  \end{itemize}
+
+  \item Training vs Test:
+  \begin{itemize}
+    \item Training: random sampling
+    \item Test: structured sampling (quadrature)
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Baseline Models}
+
+\begin{itemize}
+  \item We compare with:
+
+  \item \textbf{Direct regression:}
+  \[
+    \X \rightarrow \W
+  \]
+
+  \item \textbf{Latent model without multi-fidelity}
+  \begin{itemize}
+    \item uses only high-fidelity observations
+  \end{itemize}
+
+  \item \textbf{No-calibration model}
+  \begin{itemize}
+    \item does not incorporate observed latent measurements
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Evaluation Metrics}
+
+\begin{itemize}
+  \item Prediction accuracy:
+  \begin{itemize}
+    \item RMSE
+  \end{itemize}
+
+  \item Distributional accuracy:
+  \begin{itemize}
+    \item KL divergence
+    \item Kolmogorov distance
+  \end{itemize}
+
+  \item Uncertainty quality:
+  \begin{itemize}
+    \item calibration of predictive distribution
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Scenario 1: Deterministic Latent Process}
+
+\begin{itemize}
+  \item No intrinsic process uncertainty
+  \item Latent variables fully determined by inputs
+\end{itemize}
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Results:
+  \begin{itemize}
+    \item Accurate latent recovery
+    \item Multi-fidelity improves estimation
+    \item Calibration has limited impact on RMSE
+  \end{itemize}
+\end{itemize}
+
+\vspace{0.5em}
+\centering
+\rule{0.8\textwidth}{0.4\textwidth}\\
+{\scriptsize Placeholder: RMSE comparison}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Scenario 2: Stochastic Latent Process}
+
+\begin{itemize}
+  \item Latent variables include process variability
+  \item Additional uncertainty propagates through the system
+\end{itemize}
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Results:
+  \begin{itemize}
+    \item Uncertainty propagation becomes essential
+    \item Calibration improves distributional alignment
+    \item Better predictive uncertainty compared to baselines
+  \end{itemize}
+\end{itemize}
+
+\vspace{0.5em}
+\centering
+\rule{0.8\textwidth}{0.4\textwidth}\\
+{\scriptsize Placeholder: density comparison}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Cross-Scenario Comparison}
+
+\begin{itemize}
+  \item Deterministic vs Stochastic:
+  \begin{itemize}
+    \item Deterministic: structure recovery is key
+    \item Stochastic: uncertainty modeling is critical
+  \end{itemize}
+
+  \item Linear vs Nonlinear:
+  \begin{itemize}
+    \item Nonlinear systems highlight advantages of latent modeling
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Effect of Calibration}
+
+\begin{itemize}
+  \item Calibration updates latent estimates $\Z$
+  \item Model parameters remain fixed
+
+  \item Observations:
+  \begin{itemize}
+    \item Improves consistency with observed data
+    \item Does not always reduce RMSE
+  \end{itemize}
+
+  \item Key insight:
+  \begin{itemize}
+    \item Calibration refines state, not model
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Implications for Digital Twins}
+
+\begin{itemize}
+  \item Latent state inference enables indirect system monitoring
+  \item Multi-fidelity integration supports heterogeneous sensors
+
+  \item Calibration provides a mechanism for:
+  \begin{itemize}
+    \item updating latent states with new observations
+    \item improving consistency over time
+  \end{itemize}
+
+  \item This naturally connects to sequential updating in Digital Twin systems
+\end{itemize}
+
+\end{frame}
+
+% -------------------------
+\begin{frame}{Key Findings}
+
+\begin{itemize}
+  \item Latent modeling improves prediction accuracy
+  \item Multi-fidelity integration enhances performance
+  \item Bayesian approach enables reliable uncertainty quantification
+  \item Calibration refines latent estimates and supports updating
+\end{itemize}
+
+\end{frame}
+

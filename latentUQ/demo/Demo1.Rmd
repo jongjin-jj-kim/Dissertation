@@ -1,0 +1,265 @@
+---
+title: "Scenario 1 Demo: Deterministic Latent Model"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    number_sections: true
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+# =======================================================
+# Step 0: Setup
+# - Load required packages
+# - Set seed for reproducibility
+# =======================================================
+
+devtools::load_all()
+#library(latentUQ)
+library(yaml)
+
+set.seed(123)
+```
+
+ =======================================================
+ Step 1: Load configuration
+ - Read the YAML file that defines the scenario
+ - Keep the experimental setup external and reproducible
+ =======================================================
+
+```{r}
+config <- load_config("../inst/config/scenarios/scenario1_independent.yaml",
+                       "../inst/config/experiments/dev_run.yaml")
+```
+
+```{r}
+# Display the top-level structure of the configuration
+str(config, max.level = 2)
+```
+
+
+# =======================================================
+# Step 2: Generate data
+# - Build the latentUQ object from the YAML configuration
+# - This step should generate:
+#   * input data X
+#   * latent variables Z
+#   * multi-fidelity observations
+#   * output values W
+# =======================================================
+
+```{r}
+obj <- generate_latentUQ(config)
+
+obj
+```
+
+
+# =======================================================
+# Step 3A: Inspect object structure
+# - Review the main components stored in the latentUQ object
+# =======================================================
+
+```{r}
+names(obj)
+names(obj$data)
+```
+
+
+# =======================================================
+# Step 3B: Inspect available splits
+# =======================================================
+
+```{r}
+names(obj$data$X)
+names(obj$data$Z)
+names(obj$data$W)
+```
+
+
+# =======================================================
+# Step 3C: Inspect input data structure
+# =======================================================
+
+```{r}
+str(obj$data$X$train, max.level = 1)
+str(obj$data$X$test, max.level = 1)
+```
+
+# =======================================================
+# Step 3D: Inspect latent data structure
+# - Confirm block-wise latent storage
+# - Check true and observed components
+# =======================================================
+```{r}
+str(obj$data$Z$train, max.level = 2)
+```
+
+
+# =======================================================
+# Step 3E: Inspect output data structure
+# =======================================================
+```{r}
+str(obj$data$W$train, max.level = 1)
+str(obj$data$W$test, max.level = 1)
+```
+
+
+# =======================================================
+# Step 4: Fit Layer 1 latent model
+# - Fit the mapping from X to latent variables Z
+# - Use block-wise Bayesian PCE
+# - Perform degree search and BIC-based model selection
+# =======================================================
+
+```{r}
+obj <- fit_latent(obj)
+```
+
+
+# =======================================================
+# Step 5A: Review fitted output structure
+# =======================================================
+
+```{r}
+names(obj$fit)
+names(obj$fit$layer1)
+```
+
+
+# =======================================================
+# Step 5B: Review BIC summary
+# - Each column corresponds to a latent block
+# - Rows correspond to candidate polynomial degrees
+# =======================================================
+```{r}
+obj$fit$layer1$bic_scores
+```
+
+# =======================================================
+# Step 5C: Review train-set latent predictions
+# =======================================================
+```{r}
+head(obj$fit$layer1$train)
+```
+
+
+# =======================================================
+# Step 5D: Review metric summary
+# - Metrics compare true latent values and fitted summaries
+# =======================================================
+
+```{r}
+obj$fit$layer1$metrics
+```
+
+
+# =======================================================
+# Step 6A: Review fitted latent blocks
+# =======================================================
+```{r}
+names(obj$model$layer1)
+```
+
+# =======================================================
+# Step 6B: Inspect one fitted block in detail
+# - Best degree
+# - Posterior summaries
+# - Noise precision by fidelity
+# =======================================================
+
+```{r}
+first_block <- names(obj$model$layer1)[1]
+cat("Example latent block:", first_block, "\n")
+
+obj$model$layer1[[first_block]]$best_degree
+str(obj$model$layer1[[first_block]], max.level = 1)
+```
+
+
+# =======================================================
+# Step 6C: Summarize selected degree by latent block
+# =======================================================
+
+```{r}
+best_degree_summary <- sapply(obj$model$layer1, function(x) x$best_degree)
+best_degree_summary
+```
+
+# =======================================================
+# Step 7A: Plot input design for the training split
+# =======================================================
+
+```{r}
+plot(obj, type = "input", split = "train", style = "scatter")
+plot(obj, type = "input", split = "train", style = "profile")
+```
+
+
+# =======================================================
+# Step 7B: Plot input design for the test split
+# =======================================================
+```{r}
+plot(obj, type = "input", split = "test", style = "weighted")
+plot(obj, type = "input", split = "test", style = "weighted_profile")
+```
+
+
+# =======================================================
+# Step 8A: Plot latent variables for the training split
+# - Train plots are often easier to read as profiles
+# =======================================================
+
+```{r}
+plot(obj, type = "latent", split = "train", latent_name = "Z4")
+plot(obj, type = "latent", split = "train", latent_name = "Z4", style = "error")
+```
+
+# =======================================================
+# Step 8B: Plot latent variables for the test split
+# - Test plots are often easier to read as contours
+# =======================================================
+```{r}
+plot(obj, type = "latent", split = "test", latent_name = "Z4")
+```
+
+# =======================================================
+# Step 9A: Store BIC table for reporting
+# =======================================================
+
+```{r}
+bic_table <- obj$fit$layer1$bic_scores
+bic_table
+```
+
+
+# =======================================================
+# Step 9B: Store metric table for reporting
+# =======================================================
+```{r}
+metric_table <- obj$fit$layer1$metrics
+metric_table
+```
+
+# =======================================================
+# Step 9C: Convert best-degree summary into a table
+# =======================================================
+
+```{r}
+best_degree_table <- data.frame(
+  latent_block = names(best_degree_summary),
+  best_degree = as.integer(best_degree_summary),
+  row.names = NULL
+)
+
+best_degree_table
+```
+
+```{r, echo = FALSE}
+obj <- fit_output(obj)
+```
+
+```{r}
+plot(obj, type = "output")
+```
+

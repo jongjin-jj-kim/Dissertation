@@ -1,0 +1,140 @@
+% =========================
+% 04_method.tex
+% =========================
+
+\section{Methodology}
+
+\begin{frame}{Overview of the Method}
+
+\begin{itemize}
+  \item We perform inference in two stages:
+  \begin{enumerate}
+    \item \textbf{Layer 1:} infer latent variables $\Z$
+    \item \textbf{Layer 2:} infer output model given $\Z$
+  \end{enumerate}
+
+  \item Each layer uses a different inference strategy:
+  \begin{itemize}
+    \item Layer 1: EM-based estimation
+    \item Layer 2: Bayesian sampling (Gibbs / MwG)
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Layer 1: EM Algorithm for Latent Inference}
+
+\textbf{Goal:} Estimate $\mathbf{Z}$, $\beta$, and $\tau_\theta$
+
+\vspace{0.5em}
+
+\textbf{E-step:}
+\[
+  \mathbf{Z}^{(t)} =
+  \mathbb{E}[\mathbf{Z} \mid \mathbf{X}, \{\mathbf{Z}^{(\theta)}\}, 
+  \beta^{(t-1)}, \tau_\theta^{(t-1)}]
+\]
+
+\vspace{0.5em}
+
+\textbf{M-step:}
+\begin{itemize}
+  \item Update surrogate coefficients:
+  \[
+    \beta^{(t)} = \arg\min_{\beta} 
+    \| \mathbf{Z}^{(t)} - \Psi \beta \|^2
+  \]
+
+  \item Update noise precision:
+  \[
+    \tau_\theta^{(t)} =
+    \frac{1}{\mathbb{E}[\| \mathbf{Z}^{(\theta)} - \mathbf{Z}^{(t)} \|^2]}
+  \]
+\end{itemize}
+
+\vspace{0.5em}
+
+\textbf{Repeat until convergence}
+
+\end{frame}
+
+\begin{frame}{Layer 2: Posterior Sampling}
+
+\begin{itemize}
+  \item Given latent variables $\mathbf{Z}$, we perform Bayesian inference for output model
+\end{itemize}
+
+\vspace{0.5em}
+
+\begin{enumerate}
+  \item Sample regression coefficients:
+  \[
+    \gamma \mid \cdot \sim \Normal(\mu_\gamma, \Sigma_\gamma)
+  \]
+
+  \item Sample noise precision:
+  \[
+    \tau_W \mid \cdot \sim \text{Gamma}(a_W^\ast, b_W^\ast)
+  \]
+
+\end{enumerate}
+
+\vspace{0.5em}
+
+\begin{itemize}
+  \item Linear case: Gibbs sampling
+  \item Nonlinear case: Metropolis-within-Gibbs
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Prediction Pipeline}
+
+\begin{itemize}
+  \item Step 1: infer latent $\mathbf{Z}_{\text{new}}$
+  \begin{itemize}
+    \item from $\mathbf{X}_{\text{new}}$
+    \item or from $\mathbf{Z}_{\theta,\text{new}}$
+  \end{itemize}
+
+  \item Step 2: propagate through output model
+  \[
+    \W_{\text{pred}} = \ghat(\mathbf{Z}_{\text{new}})
+  \]
+
+  \item Output:
+  \begin{itemize}
+    \item predictive mean
+    \item predictive variance
+    \item full posterior distribution
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Algorithm: Two-Stage Bayesian Estimation}
+
+\begin{enumerate}
+  \item Initialize parameters
+
+  \item \textbf{Layer 1:}
+  \begin{itemize}
+    \item EM to estimate $\mathbf{Z}$, $\beta$, $\tau_\theta$
+  \end{itemize}
+
+  \item \textbf{Layer 2:}
+  \begin{itemize}
+    \item Sample $\gamma$, $\tau_W$ using MCMC
+  \end{itemize}
+
+  \item \textbf{Prediction:}
+  \begin{itemize}
+    \item infer $\mathbf{Z}_{\text{new}}$
+    \item compute $\W_{\text{pred}}$
+  \end{itemize}
+
+\end{enumerate}
+
+\end{frame}
+

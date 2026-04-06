@@ -1,0 +1,20 @@
+Package: latentUQ
+Title: Bayesian Latent Variable Modeling for Uncertainty Quantification
+Version: 0.0.0.9000
+Authors@R: 
+    person("Jongjin", "Kim", email = "jongjin.jj.kim@email.com", role = c("aut", "cre"))
+Description: 
+    Provides a Bayesian latent surrogate modeling framework for uncertainty 
+    quantification under multi-fidelity observations. The package implements 
+    a two-layer structure consisting of latent variable estimation using 
+    polynomial chaos expansion and output modeling via Bayesian regression. 
+    It supports predictive inference, uncertainty propagation, and extensions 
+    to dynamic systems with time-dependent updating and control variables.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Imports:
+    stats,
+    ggplot2,
+    dplyr
