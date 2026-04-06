@@ -1,0 +1,41 @@
+% chapters/ch02_literature_review.tex
+\chapter[LITERATURE REVIEW: STATISTICAL FOUNDATIONS]{LITERATURE REVIEW: STATISTICAL FOUNDATIONS}
+\label{ch02_Statistical_Framework_for_DT}
+
+% ---- 섹션 파일들 순서대로 로드 ---------------------------------
+
+% ============================
+% Chapter 2: Literature Review
+% ============================
+
+% 01. Latent Variable Models for Partially Observed Systems
+\IfFileExists{chapters/ch02/01_Latent_Variable_Models.tex}{%
+  \input{chapters/ch02/01_Latent_Variable_Models.tex}%
+}{}
+
+% 02. Bayesian Hierarchical Modeling and Uncertainty Quantification
+\IfFileExists{chapters/ch02/02_Bayesian_UQ.tex}{%
+  \input{chapters/ch02/02_Bayesian_UQ.tex}%
+}{}
+
+% 03. Surrogate Modeling and Statistical Emulation
+\IfFileExists{chapters/ch02/03_Surrogate_Modeling.tex}{%
+  \input{chapters/ch02/03_Surrogate_Modeling.tex}%
+}{}
+
+% 04. Multi-Fidelity Observations as a Statistical Condition
+\IfFileExists{chapters/ch02/04_Multi_Fidelity.tex}{%
+  \input{chapters/ch02/04_Multi_Fidelity.tex}%
+}{}
+
+% 05. Statistical Calibration and Sequential Updating
+\IfFileExists{chapters/ch02/05_Calibration_and_Updating.tex}{%
+  \input{chapters/ch02/05_Calibration_and_Updating.tex}%
+}{}
+
+% 06. Summary and Gap Analysis
+\IfFileExists{chapters/ch02/06_Summary_and_Gap.tex}{%
+  \input{chapters/ch02/06_Summary_and_Gap.tex}%
+}{}
+
+% ---------------------------------------------------------------

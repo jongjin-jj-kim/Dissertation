@@ -1,0 +1,25 @@
+\section{Bayesian Hierarchical Modeling and Uncertainty Quantification}
+
+% [한글 주석 1: 섹션 역할]
+% 01에서 잠재변수 얘기했으니, 이제 "그걸 어떻게 추론할 것인가?"
+% 베이지안이 왜 이 문제에 딱 맞는지, UQ의 핵심 방법들 정리
+Bayesian hierarchical models provide a natural framework for uncertainty quantification in systems with multiple sources of variability. By explicitly modeling hierarchical data structures and measurement processes, they enable coherent inference across latent states, parameters, and predictions.
+
+% [한글 주석 2: Classical Bayesian 방법들 (간략 정리)]
+% MCMC의 기본들만 짧게 언급하고 바로 현대적 방법으로 넘어감
+Classical Bayesian computation relied on Markov chain Monte Carlo (MCMC) methods such as Gibbs sampling and Metropolis Hastings for posterior inference \cite{gelman2013bayesian}. These approaches established the principles of fully Bayesian uncertainty quantification but faced scalability limitations with high dimensional parameter spaces and complex observation models.
+
+% [한글 주석 3: 현대적 Bayesian UQ 방법들]
+% HMC, variational inference 등 확장성 있는 방법들
+% 당신의 Gibbs + HMC 조합과 직접 연결되는 부분들
+Modern Bayesian methods address these limitations through advanced sampling and approximation techniques. Hamiltonian Monte Carlo (HMC) and its adaptive variant, the No-U-Turn Sampler (NUTS), enable efficient exploration of high-dimensional posterior distributions \cite{neal2011mcmc, hoffman2014nuts}. Variational inference provides scalable alternatives through optimization, though often at the cost of posterior accuracy \cite{blei2017variational}. Hybrid approaches combining MCMC with Laplace approximations further enhance efficiency.
+
+% [한글 주석 4: Surrogate + UQ 통합 (당신 연구 핵심)]
+% Bayesian surrogate modeling, 특히 latent 구조와 결합된 방법들
+% 당신의 "latent → output" 두 번째 레이어와 연결
+Bayesian surrogate modeling integrates uncertainty quantification directly into approximation objectives. Gaussian process emulators quantify input dependent uncertainty while polynomial chaos expansions provide spectral uncertainty propagation \cite{kennedy2001bayesian, xiu2002wiener, xiu2010numerical}. Recent work extends these frameworks to hierarchical settings, treating surrogate parameters themselves as uncertain quantities informed by multi fidelity data \cite{peruzzi2017bayesian}.
+
+% [한글 주석 5: 한계 + 다음 섹션 연결]
+% "베이지안은 좋지만, surrogate 효율성과 latent 구조를 동시에 다루는 통합 프레임워크는 부족"
+% 03 Surrogate Modeling으로 자연스럽게 연결
+While Bayesian methods excel at uncertainty decomposition and propagation, their computational cost often limits direct application to complex surrogate modeling problems. This motivates the development of surrogate modeling techniques that preserve uncertainty information while achieving computational tractability. The following section reviews surrogate modeling approaches that address these computational challenges.

@@ -1,0 +1,47 @@
+\section{Prior Specification and Regularization}
+\label{sec:prior_specification}
+
+Priors serve a dual role in the Bayesian surrogate framework: they encode domain knowledge about parameters and act as regularization mechanisms that control model complexity. This section specifies prior distributions for surrogate coefficients, observation noise, and fidelity-specific variances, with particular attention to how prior choices regulate model flexibility.
+
+\subsection{Priors on Surrogate Coefficients}
+
+For the input-to-latent surrogate $f$, represented as
+\[
+\hat{f}(\mathbf{X}) = \sum_{j=1}^{J} \beta_j \psi_j(\mathbf{X}),
+\]
+the coefficients $\boldsymbol{\beta}$ require regularization to prevent overfitting when many basis functions are active. Similarly, for the latent-to-output surrogate $g$, represented as
+\[
+\hat{g}(\mathbf{Z}) = \gamma_0 + \sum_{j=1}^{d_Z} \gamma_j Z_j + \sum_{j \leq k} \gamma_{jk} Z_j Z_k + \cdots,
+\]
+the coefficients $\boldsymbol{\gamma}$ must be constrained to avoid spurious interactions dominating the prediction.
+
+In both cases, two canonical priors are considered. A Gaussian prior $\beta_j, \gamma_m \sim \mathcal{N}(0, \tau^2)$ corresponds to L2-type shrinkage, pulling coefficients smoothly toward zero and stabilizing variance without forcing exact sparsity. A Laplace prior $\beta_j, \gamma_m \sim \text{Laplace}(0,b)$ corresponds to L1-type shrinkage, which favors sparse solutions by concentrating mass at zero, allowing irrelevant terms to be automatically excluded. These priors are non-informative in the sense that their centers are flat at zero, reflecting no strong preference for positive or negative contributions, but they still introduce regularization by penalizing magnitude. In practice, one can assign hyperpriors on the scale parameters $\tau^2$ or $b$ to allow adaptive shrinkage strength, providing an automatic relevance determination (ARD) mechanism that is guided by the data.
+
+\subsection{Priors on Observation Noise Variances}
+
+For the functional noise terms,
+\[
+\mathbf{Z} = f(\mathbf{X}) + \varepsilon_Z, 
+\qquad 
+W = g(\mathbf{Z}) + \varepsilon_W,
+\]
+the associated variance parameters $\sigma_Z^2$ and $\sigma_W^2$ play a secondary role. Since these terms are primarily technical residuals rather than scientifically meaningful quantities, they are estimated using an Expectation–Maximization (EM) approach rather than assigned fully Bayesian priors. This empirical Bayes treatment reduces computational burden while still yielding consistent estimates under Gaussian assumptions.
+
+\subsection{Fidelity-Specific Measurement Variances}
+
+For noisy latent measurements at multiple fidelity levels, the model assumes
+\[
+\mathbf{Z}_\theta = \mathbf{Z} + \boldsymbol{\epsilon}_\theta, \quad 
+\boldsymbol{\epsilon}_\theta \sim \mathcal{N}(0, \sigma^2_\theta \mathbf{I}), 
+\quad \theta \in \{\text{L}, \text{M}, \text{H}\}.
+\]
+Each variance parameter $\sigma^2_\theta$ is assigned an Inverse-Gamma prior,
+\[
+\sigma_\theta^2 \sim \text{Inverse-Gamma}(a_\theta, b_\theta).
+\]
+
+The Inverse-Gamma distribution is chosen for two main reasons. First, it is conjugate to the Gaussian likelihood, allowing for closed-form Gibbs updates that simplify computation. Second, it encodes the positivity constraint naturally while permitting specification of weakly informative hyperparameters $(a_\theta, b_\theta)$ that reflect prior expectations about the ordering of fidelities. In particular, setting hyperparameters to favor $\mathbb{E}[\sigma^2_{\text{L}}] > \mathbb{E}[\sigma^2_{\text{M}}] > \mathbb{E}[\sigma^2_{\text{H}}]$ ensures that high-fidelity data are modeled as more precise than low-fidelity data, consistent with the motivating applications.
+
+\subsection{Regularization Role of Priors}
+
+Across all components, priors act as implicit regularization rather than external penalties. Gaussian priors reduce variance in estimation and provide stability; Laplace priors induce sparsity and term selection; hierarchical hyperpriors adaptively tune shrinkage strength. The Inverse-Gamma prior on fidelity-specific variances ensures both computational tractability and adherence to fidelity ordering. Together, these choices embed complexity control directly into the Bayesian formulation, allowing the framework to remain flexible while avoiding overfitting.

@@ -1,0 +1,63 @@
+% chapters/ch04_problem_model.tex
+\chapter[BAYESIAN LATENT MODEL]{BAYESIAN LATENT MODEL}
+\label{ch04_framework}
+
+% Graphics path 설정
+\makeatletter
+\providecommand{\chapFourGraphicsPath}{chapters/ch04/Figs/}
+\makeatother
+\IfFileExists{\chapFourGraphicsPath}{}{}
+\graphicspath{{chapters/ch04/}{\chapFourGraphicsPath}}
+
+% ========================================================
+% 1. PROBLEM DEFINITION (notation + true model)
+% ========================================================
+
+
+% 01. Notation & Data Structure
+\IfFileExists{chapters/ch04/01_Notation.tex}{\input{chapters/ch04/01_Notation.tex}}{}
+
+% 00. Assumption
+\IfFileExists{chapters/ch04/02_Assumption.tex}{\input{chapters/ch04/02_Assumption.tex}}{}
+
+% 02. True Data-Generating Process  
+\IfFileExists{chapters/ch04/03_True_System.tex}{\input{chapters/ch04/03_True_System.tex}}{}
+
+% 03. Multi-Fidelity Observation Model
+\IfFileExists{chapters/ch04/04_Inference Framework and Surrogate Models.tex}{\input{chapters/ch04/04_Inference Framework and Surrogate Models.tex}}{}
+
+% ========================================================
+% 2. BAYESIAN MODEL SPECIFICATION
+% ========================================================
+
+% 04. Surrogate Model Design (PCE + Polynomial)
+% \IfFileExists{chapters/ch04/04_Surrogate_Model.tex}{\input{chapters/ch04/04_Surrogate_Model.tex}}{}
+
+% 05. Prior Specification & Regularization
+\IfFileExists{chapters/ch04/05_Prior_Specification.tex}{\input{chapters/ch04/05_Prior_Specification.tex}}{}
+
+% 06. Output Model
+\IfFileExists{chapters/ch04/06_Output_Model.tex}{\input{chapters/ch04/06_Output_Model.tex}}{}
+
+% ========================================================
+% 3. INFERENCE FRAMEWORK
+% ========================================================
+
+% 07. Hybrid Bayesian Inference
+\IfFileExists{chapters/ch04/07_Inference_Framework.tex}{\input{chapters/ch04/07_Inference_Framework.tex}}{}
+
+% 09. Prediction Scenarios & Evaluation
+\IfFileExists{chapters/ch04/09_Prediction_and_Evaluation_Setup.tex}{\input{chapters/ch04/09_Prediction_and_Evaluation_Setup.tex}}{}
+
+% ========================================================
+% 4. FORMAL PROBLEM STATEMENT
+% ========================================================
+
+% 08. Challenges & Research Gaps
+\IfFileExists{chapters/ch04/08_Challenges.tex}{\input{chapters/ch04/08_Challenges.tex}}{}
+
+% 10. Final Problem Statement (챕터 마무리)
+\IfFileExists{chapters/ch04/10_Final_Problem_Statement.tex}{\input{chapters/ch04/10_Final_Problem_Statement.tex}}{}
+
+% 11. Proposed Solution Overview (Ch5로 연결)
+\IfFileExists{chapters/ch04/11_Proposed_Solution.tex}{\input{chapters/ch04/11_Proposed_Solution.tex}}{}

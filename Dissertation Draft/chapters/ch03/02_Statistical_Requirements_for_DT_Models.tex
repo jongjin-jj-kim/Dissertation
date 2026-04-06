@@ -1,0 +1,193 @@
+% chapters/ch02/ch02_02_Statistical_Requirements.tex
+
+\section{Statistical Requirements for Digital Twins}
+\label{sec:statistical_requirements_dt}
+
+% [한글 주석]
+% 이 section의 목적은 Digital Twin이 단순한 engineering concept가 아니라,
+% 어떤 통계적 요구사항을 충족해야 operational system으로 기능할 수 있는지를 정리하는 것이다.
+% 먼저 classical simulation과 DT의 차이를 밝히고,
+% 이후 latent state, sequential updating, UQ, discrepancy, multi-fidelity integration을
+% 핵심 statistical requirement로 제시한다.
+
+While the concept of a Digital Twin has been widely discussed across engineering, industrial, and scientific domains, its successful implementation ultimately depends on the availability of appropriate statistical modeling frameworks. Unlike traditional modeling tasks, Digital Twins are expected to operate under continuous or repeated data streams, heterogeneous sensor fidelity, partial observability, and evolving system dynamics. These characteristics impose fundamental requirements on how system states, uncertainty, model discrepancy, and data integration should be represented and inferred. To clarify these requirements, it is useful to begin by distinguishing Digital Twins from classical simulation models, which historically served as the dominant paradigm for analyzing complex systems.
+
+\subsection{Digital Twins versus Classical Simulation Models}
+\label{subsec:dt_vs_classical_simulation}
+
+% [한글 주석]
+% 이 subsection의 목적은 DT가 단순히 "더 정교한 simulation"이 아니라,
+% inference problem 자체가 다른 시스템이라는 점을 밝히는 것이다.
+
+Classical simulation models have long served as essential tools for system design, verification, and offline analysis. Such models are typically constructed to explore hypothetical scenarios under fixed assumptions, with parameters calibrated prior to deployment and only rarely updated thereafter. Although these simulations can provide substantial value during the design and planning stages, they are fundamentally limited in their ability to support continuous monitoring, individualized prediction, and real-time decision-making during system operation.
+
+% [한글 주석]
+% simulation과 DT의 가장 중요한 차이는 "무엇을 추론하는가"에 있다.
+% simulation은 가정된 조건에서의 시스템 반응을 예측하고,
+% DT는 특정 개체의 현재/미래 상태를 데이터 기반으로 추론한다.
+A key distinction between classical simulations and Digital Twins lies in the nature of the inferential problem they are designed to solve. Traditional simulations aim to predict system behavior under assumed conditions, often relying on fleet-average parameters, nominal operating regimes, or scenario-specific boundary conditions. In contrast, a Digital Twin is intended to infer the evolving condition of a specific physical system by continuously or repeatedly integrating observational data collected during operation. The inferential target therefore shifts from generic system behavior under hypothetical assumptions to the state and risk profile of an individual asset evolving in time.
+
+% [한글 주석]
+% Tuegel은 aerospace 예시를 통해 DT가 individualized estimator라는 점을 잘 보여준다.
+% 이 부분은 DT의 operational need를 강조하는 대표 사례이다.
+This distinction is clearly illustrated in aerospace applications. Conventional structural life prediction methods often rely on static load spectra and offline fatigue analysis, thereby approximating system behavior under standardized assumptions. Tuegel et al.\ demonstrate that such approaches fail to capture individual usage histories and damage accumulation patterns, motivating the Digital Twin paradigm as a framework for individualized, usage-aware, and probabilistic life prediction \cite{tuegel2011}. In this setting, the Digital Twin is not merely a higher-resolution simulation, but an evolving estimator whose predictions are revised as new operational data become available.
+
+% [한글 주석]
+% calibration literature는 simulation이 현실과 구조적으로 다를 수밖에 없음을 명확히 보여준다.
+% 즉 simulation은 truth가 아니라 imperfect source이다.
+From a statistical perspective, the limitations of simulation-only approaches have been rigorously formalized in the calibration literature. Kennedy and O'Hagan \cite{kennedy2001} show that computer models inevitably exhibit structural discrepancy relative to the physical system and that ignoring this discrepancy can lead to biased inference and overconfident prediction. Their Bayesian calibration framework explicitly separates model output, observational noise, and model discrepancy, thereby reframing simulation models as imperfect information sources rather than faithful representations of reality.
+
+% [한글 주석]
+% Higdon은 simulation + field data를 probabilistic하게 통합하는 실용적 경로를 제시했지만,
+% 여전히 continuous online updating을 직접 목표로 하지는 않는다.
+Higdon et al.\ \cite{higdon2004} further operationalize this perspective by combining simulation outputs and field data within a Gaussian process--based probabilistic framework. Their work shows how calibration, prediction, and uncertainty quantification can be performed jointly, reinforcing the principle that meaningful prediction requires both model-based and data-based information. Nevertheless, these formulations remain largely static in their inferential structure, focusing on one-time calibration and prediction rather than persistent state tracking under continuous updating.
+
+% [한글 주석]
+% 여기서 subsection의 결론을 제시한다.
+% DT는 calibrated simulation을 넘어서, latent state를 sequentially infer해야 하는 문제이다.
+Taken together, these studies reveal a fundamental limitation of classical simulation paradigms: they are not designed to represent evolving system conditions under repeated or continuous data assimilation. Digital Twins therefore require statistical models that go beyond calibrated input--output mappings and explicitly accommodate latent system states, uncertainty propagation, and mechanisms for sequential updating. This conceptual shift from static simulation to dynamic inference naturally leads to the next requirement: a representation of internal system conditions that may not be directly observable.
+
+\subsection{Latent State Representation}
+\label{subsec:latent_state_representation}
+
+% [한글 주석]
+% 이 subsection의 목적은 DT가 왜 latent state representation을 필요로 하는지 설명하는 것이다.
+% physical system의 중요한 상태는 대개 직접 관측되지 않으며,
+% DT는 이를 sensor data로부터 간접 추론해야 한다.
+
+A central requirement for Digital Twins is the ability to represent internal system conditions that are not directly observable through sensor measurements. In many physical systems, quantities of interest such as degradation level, internal stress, calibration parameters, physiological status, or damage severity cannot be measured explicitly, yet they exert a substantial influence on observable system behavior. These hidden conditions are naturally represented as latent states within a probabilistic framework \cite{bishop2006}.
+
+% [한글 주석]
+% 가장 단순한 시작점은 static latent formulation이다.
+% 시간 구조 없이 latent state를 도입하는 것만으로도 중요한 uncertainty separation이 가능하다.
+In its simplest form, latent-state modeling can be formulated without explicit temporal dependence. Under this formulation, latent states are treated as uncertain but independent across experimental or operational instances, capturing heterogeneity in internal system conditions without imposing persistence over time. Such independent latent representations are common in Bayesian hierarchical models, mixture models, and uncertainty quantification settings, where each realization is conditionally independent given its latent state \cite{gelman2013}.
+
+% [한글 주석]
+% static latent model의 기본 수식을 제시한다.
+Formally, this static latent representation may be expressed as
+\[
+z \sim p(z), \qquad y \mid z \sim p(y \mid z),
+\]
+where \(z\) denotes a latent state and \(y\) represents the corresponding observation or system output. This structure provides a principled mechanism for separating intrinsic system variability from observational noise while preserving computational tractability. Classical data augmentation and mixture modeling approaches demonstrate that such latent variables can serve as meaningful inferential targets even in the absence of explicit temporal structure \cite{tanner1987,mclachlan2000}.
+
+% [한글 주석]
+% calibration 문헌에서도 latent parameter는 time-independent quantity로 자주 쓰인다.
+% 이는 DT의 baseline / offline stage와 연결된다.
+Independent latent representations also play a central role in simulation-based calibration and model discrepancy analysis. In Bayesian calibration, latent parameters are often treated as uncertain but static quantities that reconcile computer model outputs with observed data \cite{kennedy2001,higdon2004}. Within the Digital Twin context, such formulations provide a natural baseline for offline analysis, initialization, and uncertainty propagation prior to live deployment.
+
+% [한글 주석]
+% 하지만 static latent representation만으로는 operational DT를 충분히 설명할 수 없다.
+% damage accumulation, adaptation, wear 같은 현상은 persistence를 요구한다.
+However, independent latent formulations do not preserve information across update cycles and therefore cannot describe the accumulation of damage, degradation, learning, or adaptation during system operation. This limitation does not diminish their value for offline simulation and calibration, but it motivates the introduction of sequential latent representations for operational Digital Twins, in which system states persist and evolve as new data arrive.
+
+% [한글 주석]
+% 다음 subsection으로 연결.
+The need to represent persistence and evolution in latent system conditions leads directly to the requirement of sequential updating and data assimilation.
+
+\subsection{Sequential Updating and Data Assimilation}
+\label{subsec:sequential_updating_data_assimilation}
+
+% [한글 주석]
+% 이 subsection의 목적은 DT가 operational system이 되기 위해서는
+% latent state를 한 번 추정하고 끝나는 것이 아니라, 계속 업데이트해야 한다는 점을 설명하는 것이다.
+
+A defining requirement of operational Digital Twins is the ability to update their internal representation of the system as new information becomes available. Unlike static calibration settings, where inference is performed once using a fixed dataset, Digital Twins must repeatedly revise latent states and predictive distributions in response to incoming observations. Sequential updating is therefore not an optional enhancement but a fundamental property of the Digital Twin paradigm.
+
+% [한글 주석]
+% state-space view를 도입한다.
+% latent state는 시간에 따라 진화하고, observation은 그 상태를 noisy하게 반영한다.
+From a statistical perspective, this requirement is naturally formulated through a state-space representation. Let \(z_t\) denote the latent state at time \(t\), and let \(y_t\) denote the observation collected at that time. A general sequential model may be written as
+\[
+z_t \mid z_{t-1} \sim p(z_t \mid z_{t-1}), \qquad
+y_t \mid z_t \sim p(y_t \mid z_t),
+\]
+where the first distribution describes the evolution of the underlying system state and the second relates that state to observed measurements. This formulation makes explicit that Digital Twins must reason not only about current observations but also about how latent system conditions persist and change over time.
+
+% [한글 주석]
+% data assimilation literature와 filtering 문헌은 이 문제를 다루는 대표적 기반이다.
+Sequential updating has been extensively studied in filtering, smoothing, and data assimilation. Kalman filtering and its nonlinear extensions provide a classical framework for recursively updating state estimates in dynamic systems \cite{kalman1960,maybeck1979}. More general Bayesian formulations, including particle filters and sequential Monte Carlo methods, extend this logic to non-Gaussian and nonlinear settings \cite{doucet2001sequential}. In engineering applications, data assimilation methods have been used to combine mechanistic models with streaming observations, enabling dynamic correction of model-based predictions as new data arrive.
+
+% [한글 주석]
+% DT 맥락에서는 단순 filtering보다도 broader requirement로 이해해야 한다.
+% update는 state estimate, uncertainty, predictive distribution까지 포함한다.
+Within the Digital Twin context, sequential updating should be understood more broadly than recursive point estimation alone. A Digital Twin must update not only its estimate of the latent state but also its associated uncertainty and downstream predictive quantities. As a result, data assimilation must operate at the level of full probabilistic belief updating rather than simple deterministic correction. This requirement becomes particularly important when observations are sparse, noisy, or heterogeneous across sensors and time.
+
+% [한글 주석]
+% sequential updating은 다음 UQ subsection과 자연스럽게 연결된다.
+Because sequential updating produces evolving distributions rather than fixed values, it also raises the broader requirement of uncertainty quantification throughout the Digital Twin pipeline.
+
+\subsection{Uncertainty Quantification}
+\label{subsec:uncertainty_quantification}
+
+% [한글 주석]
+% 이 subsection의 목적은 UQ가 DT의 부가 기능이 아니라 핵심 requirement임을 설명하는 것이다.
+% DT는 prediction만 하는 것이 아니라, uncertainty-aware decision support를 해야 한다.
+
+Uncertainty quantification is a central statistical requirement for Digital Twins because the purpose of a Digital Twin is not merely to produce predictions, but to support reliable monitoring, forecasting, and decision-making under incomplete information. In operational settings, uncertainty arises from many sources, including observation noise, latent-state ambiguity, parameter uncertainty, model misspecification, and limited sensor coverage. A Digital Twin that ignores these uncertainties may provide numerically precise outputs while remaining fundamentally unreliable.
+
+% [한글 주석]
+% UQ는 latent state부터 prediction, decision까지 propagation되어야 한다.
+From a statistical standpoint, uncertainty must be represented and propagated throughout the entire inferential chain. Uncertainty about latent states influences uncertainty in quantities of interest; uncertainty in calibration parameters affects future predictions; and uncertainty in data quality or fidelity directly affects the confidence that should be assigned to state estimates and forecasts. The challenge is therefore not only to quantify uncertainty locally at one stage of the model, but to preserve coherence as uncertainty propagates through the Digital Twin pipeline.
+
+% [한글 주석]
+% Bayesian framework는 이러한 UQ에 자연스러운 기반을 제공한다.
+Bayesian methods provide a natural foundation for this requirement by representing unknown quantities through probability distributions and updating these distributions as new data become available \cite{gelman2013}. In Digital Twins, this probabilistic view is particularly appealing because it aligns with the operational need to revise beliefs over time while maintaining interpretable measures of confidence and risk. It also provides a principled way to communicate the reliability of estimates and predictions to downstream decision systems.
+
+% [한글 주석]
+% UQ literature와 DT 맥락을 연결하는 문단.
+Recent work in uncertainty quantification emphasizes that predictive credibility depends not only on mean accuracy but also on the calibration of predictive distributions and the ability to distinguish epistemic uncertainty from aleatoric variability \cite{smith2013uncertainty,berger2019statistical}. For Digital Twins, this distinction is especially important because some uncertainty sources may be reduced through additional sensing or better modeling, while others reflect irreducible variability in the physical system itself.
+
+% [한글 주석]
+% 다음 subsection인 discrepancy와 연결.
+A coherent treatment of uncertainty therefore requires explicit attention to how the digital representation differs from the physical system it is intended to describe, leading to the next requirement: model--data discrepancy.
+
+\subsection{Model--Data Discrepancy}
+\label{subsec:model_data_discrepancy}
+
+% [한글 주석]
+% 이 subsection의 목적은 Digital Twin에서도 model discrepancy를 반드시 명시해야 한다는 점을 설명하는 것이다.
+% DT가 real-time으로 update된다고 해서 model imperfection이 사라지는 것은 아니다.
+
+A Digital Twin is always an approximation to a physical system, not an exact replica of it. Even when constructed from high-fidelity simulations and updated with sensor data, the digital representation may remain imperfect because of simplified physics, unresolved mechanisms, numerical approximation, missing covariates, or structural mismatch between the model and the real system. For this reason, explicit treatment of model--data discrepancy is a necessary statistical requirement rather than an optional refinement.
+
+% [한글 주석]
+% Kennedy and O'Hagan의 핵심 insight를 DT에 다시 연결한다.
+The importance of discrepancy modeling was formalized in the Bayesian calibration framework of Kennedy and O'Hagan \cite{kennedy2001}, who showed that observational mismatch cannot in general be attributed solely to measurement noise. Instead, part of the mismatch reflects systematic inadequacy in the model itself. Treating all discrepancies as noise leads to distorted parameter estimates and overconfident predictions because the model is forced to explain variation that actually arises from its own structural limitations.
+
+% [한글 주석]
+% DT에서는 discrepancy가 더 중요할 수 있다.
+% 왜냐하면 system이 evolving하고, regime change가 일어나고, sensing condition도 바뀌기 때문이다.
+In the Digital Twin setting, discrepancy may be even more consequential because the system is monitored over time and may operate across changing regimes. A model that is adequate under one operational condition may become systematically biased under another. Likewise, sensor placement, missing data, or fidelity-dependent observation mechanisms may induce discrepancies that cannot be absorbed into a single homogeneous noise term. As a result, Digital Twins require frameworks that distinguish measurement error, latent-state uncertainty, and structural mismatch in an interpretable way.
+
+% [한글 주석]
+% discrepancy는 calibration과 updating 모두에 영향을 준다.
+This distinction is not merely conceptual. It directly affects calibration, state estimation, and prediction. If discrepancy is ignored, updating algorithms may incorrectly attribute systematic model failure to latent-state changes, thereby distorting the estimated digital state. If discrepancy is overly flexible, the Digital Twin may lose identifiability and predictive sharpness. A useful statistical framework must therefore manage the tension between flexibility and interpretability in discrepancy representation.
+
+% [한글 주석]
+% 마지막 문단은 multi-fidelity integration으로 연결한다.
+These considerations become especially important when Digital Twins draw information from multiple sources that differ in quality, cost, and resolution, which motivates the final requirement of multi-fidelity information integration.
+
+\subsection{Multi-Fidelity Information Integration}
+\label{subsec:multi_fidelity_information_integration}
+
+% [한글 주석]
+% 이 subsection의 목적은 현실의 DT가 단일 sensor/data source가 아니라
+% 서로 다른 fidelity를 가진 정보들을 함께 써야 한다는 점을 설명하는 것이다.
+
+Operational Digital Twins rarely rely on a single homogeneous stream of observations. In practice, information is gathered from multiple sensors, experiments, simulations, and records that differ in resolution, precision, frequency, and cost. A realistic Digital Twin must therefore integrate multi-fidelity information rather than assume that all data sources are equally informative or equally reliable.
+
+% [한글 주석]
+% multi-fidelity는 cost-accuracy tradeoff와 directly related 된다.
+Low-fidelity data sources may be inexpensive, frequent, and broadly available, but they often provide only coarse or noisy information about the system. High-fidelity sources may be more accurate and informative, but they are typically costly, sparse, or difficult to obtain in real time. This tradeoff creates a distinctive statistical challenge: the Digital Twin must borrow strength from abundant low-fidelity information without allowing it to overwhelm or distort the signal provided by limited high-fidelity observations.
+
+% [한글 주석]
+% surrogate modeling and multi-fidelity UQ literature를 연결한다.
+The statistical literature on surrogate modeling and multi-fidelity analysis provides several foundations for this problem. Co-kriging, hierarchical Gaussian process models, and multi-level Bayesian strategies have been developed to combine outputs of varying fidelity while accounting for cross-source dependence and discrepancy \cite{kennedy2000predicting,forrester2007multi,perdikaris2017nonlinear}. These approaches show that fidelity should not be interpreted merely as a measurement label, but as a structural feature of the observation process that influences bias, variance, and inferential value.
+
+% [한글 주석]
+% DT 맥락으로 가져온다.
+In Digital Twins, multi-fidelity integration has a broader meaning. It includes not only combining simulations of different resolutions but also reconciling sensor streams with distinct error profiles, maintenance records of varying completeness, and contextual covariates collected under different operational constraints. A Digital Twin framework must therefore determine how these heterogeneous information sources jointly inform the latent state, how uncertainty should be weighted across fidelities, and how information from one source can regularize inference from another.
+
+% [한글 주석]
+% 이 section 전체를 마무리하는 문단.
+Taken together, the requirements discussed in this section show that Digital Twins demand more than accurate prediction from an isolated model. They require a statistical framework capable of representing latent states, assimilating new data sequentially, quantifying uncertainty coherently, accounting for structural discrepancy, and integrating heterogeneous information across fidelity levels. These requirements motivate the formal problem setup developed in the next chapter, where the Digital Twin is represented as a layered statistical system linking inputs, latent states, observations, and decision-relevant outputs.

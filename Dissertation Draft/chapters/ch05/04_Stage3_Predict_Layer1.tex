@@ -1,0 +1,115 @@
+% chapters/ch05/04_Predict_Layer1.tex
+\section{Predictive Inference in Layer 1}
+\label{sec:predict_layer1}
+
+% [한글 주석]
+% 이 섹션은 Stage 1에서 학습한 surrogate를 이용해서
+% 새로운 input x*에 대해 latent Z*를 예측하는 단계이다.
+% 핵심은 "prior prediction (surrogate)" + "optional noisy observation"을 결합하는 Bayesian update이다.
+
+Once the surrogate coefficients $\boldsymbol{\beta}$ and fidelity-specific noise precisions $\{\tau_\theta\}$ have been estimated in Stage~1, 
+we perform predictive inference for new inputs. 
+The goal of this step is to construct the posterior predictive distribution of latent variables $\mathbf{Z}^*$ given a new input $\mathbf{x}^*$, 
+optionally incorporating noisy multi-fidelity observations $\mathbf{Z}^{(\theta)*}$ when available.
+
+\subsection{Prediction from the Surrogate Model}
+
+% [한글 주석]
+% fidelity observation이 없는 경우
+% purely surrogate 기반 prediction
+% epistemic uncertainty만 반영됨
+
+In the absence of additional observations, the predictive distribution of $\mathbf{Z}^*$ is determined solely by the surrogate model. 
+Given the posterior distribution of $\boldsymbol{\beta}$ obtained in Stage~1, the predictive distribution is:
+\[
+\mathbf{Z}^* \mid \mathbf{x}^*, \{\mathbf{Z}^{(\theta)}\}
+\sim 
+\mathcal{N}\!\left(
+\psi(\mathbf{x}^*)^\top \mu_{\beta},\ 
+\psi(\mathbf{x}^*)^\top \Sigma_{\beta} \psi(\mathbf{x}^*)
+\right),
+\]
+where $\psi(\mathbf{x}^*)$ denotes the polynomial basis evaluated at $\mathbf{x}^*$, 
+and $(\mu_{\beta}, \Sigma_{\beta})$ are the posterior mean and covariance of the surrogate coefficients.
+
+This distribution reflects epistemic uncertainty arising from finite data and model approximation in the latent mapping.
+
+\subsection{Prediction with Fidelity Observations}
+
+% [한글 주석]
+% noisy observation Z^(theta)*가 있는 경우
+% prior (surrogate) + likelihood (sensor)를 결합하는 Bayesian update
+% weighted average 형태가 핵심
+
+When a noisy measurement $\mathbf{Z}^{(\theta)*}$ is available from a fidelity level $\theta \in \{L, M, H\}$, 
+we combine the surrogate-based prior prediction with the fidelity-specific likelihood. 
+The resulting posterior predictive distribution is Gaussian:
+\[
+\mathbf{Z}^* \mid \mathbf{x}^*, \mathbf{Z}^{(\theta)*}
+\sim 
+\mathcal{N}\!\left( \mu_*^{(\theta)},\ \Sigma_*^{(\theta)} \right),
+\]
+where
+\[
+\mu_*^{(\theta)} 
+=
+\frac{\Sigma_{\text{prior}}}{\Sigma_{\text{prior}} + \sigma_\theta^2 I} \, \mathbf{Z}^{(\theta)*}
++
+\frac{\sigma_\theta^2 I}{\Sigma_{\text{prior}} + \sigma_\theta^2 I} \, \psi(\mathbf{x}^*)^\top \mu_{\beta},
+\]
+\[
+\Sigma_*^{(\theta)} 
+=
+\left( \Sigma_{\text{prior}}^{-1} + \sigma_\theta^{-2} I \right)^{-1}.
+\]
+
+Here, the prior covariance is defined as
+\[
+\Sigma_{\text{prior}} = \psi(\mathbf{x}^*)^\top \Sigma_{\beta} \psi(\mathbf{x}^*),
+\]
+and $\sigma_\theta^2 = \tau_\theta^{-1}$ represents the noise variance associated with fidelity level $\theta$.
+
+This update can be interpreted as a precision-weighted combination of two information sources: 
+the surrogate model prediction and the noisy measurement. 
+Higher-fidelity observations, which correspond to smaller $\sigma_\theta^2$, exert stronger influence on the posterior mean.
+
+\subsection{Interpretation of Layer 1 Prediction}
+
+% [한글 주석]
+% 이 부분은 논문 메시지 정리 파트
+% flexibility + UQ + Stage 2 연결을 강조
+
+The predictive procedure in Layer~1 provides a unified framework for latent inference under varying data availability. 
+When no additional observations are available, the surrogate model alone provides a probabilistic prediction. 
+When fidelity measurements are present, they are naturally integrated through Bayesian updating. 
+This flexibility is essential in practical settings where sensor availability may vary across samples.
+
+Importantly, the predictive variance captures both epistemic uncertainty, arising from estimation of the surrogate coefficients, 
+and aleatoric uncertainty, arising from fidelity-specific noise. 
+As a result, the predicted latent distribution remains uncertainty-aware and consistent with the hierarchical structure of the model.
+
+
+
+
+
+\subsection{Connection to Layer 2}
+
+% [한글 주석]
+% Stage 2로 넘어가는 bridge
+% Z* distribution 자체가 input이 된다는 점 강조
+
+The predictive distribution of $\mathbf{Z}^*$ serves as the input to the second computational layer. 
+Rather than treating latent variables as fixed point estimates, the framework propagates the full distribution of $\mathbf{Z}^*$ into the output layer. 
+This enables coherent uncertainty propagation from inputs to outputs and ensures that predictive inference remains fully Bayesian across both layers.
+
+\subsection{Computational Procedure}
+
+% [한글 주석]
+% enumerate 제거하고 자연스럽게 절차 설명
+% 실제 구현 흐름을 문장으로 정리
+
+For each new input $\mathbf{x}^*$, the polynomial basis $\psi(\mathbf{x}^*)$ is first evaluated. 
+The surrogate-based predictive mean and variance are then computed using the posterior moments of $\boldsymbol{\beta}$. 
+If a fidelity-specific observation $\mathbf{Z}^{(\theta)*}$ is available, the posterior predictive distribution is updated using the Gaussian conjugate formula described above. 
+Otherwise, the surrogate-based distribution is reported directly. 
+This procedure yields a coherent and uncertainty-aware estimate of the latent state, which is subsequently used in the output inference stage.

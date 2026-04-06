@@ -1,0 +1,43 @@
+% chapters/ch03/06_Final_Problem_Statement.tex
+\section{Final Problem Statement}
+\label{sec:final_problem_statement}
+
+The preceding sections established the hierarchical latent-variable framework, including the input–latent–output structure, the multi-fidelity observation model, and the output mechanism. 
+We now consolidate these elements into a formal statement of the research problem addressed in this dissertation.
+
+\subsection{Data Setup: Training and Testing Phases}
+
+For methodological clarity, we distinguish between training and testing phases. 
+In the training phase, the dataset consists of triplets $(\mathbf{X}, \mathbf{Z}_\theta, W)$ in which inputs, multi-fidelity latent observations, and outputs are jointly available. 
+This reflects offline data collection, where heterogeneous sources can be combined to train surrogate models and estimate error structures. 
+
+In the testing phase, however, only $(\mathbf{X}, \mathbf{Z}_\theta)$ are observed, with outputs withheld. 
+Moreover, the test set is assumed to provide latent observations at a single fidelity level rather than simultaneously at all three. 
+The prediction task is therefore to infer the distribution of $W$ given restricted information, under input-only, latent-only, or joint scenarios. 
+This asymmetry between training and testing mirrors the gap between rich offline resources and constrained real-world deployment.
+
+\subsection{Rationale and Application Contexts}
+
+This setup is motivated by common constraints in practical domains. 
+During system development or retrospective analysis, it is often feasible to collect multi-fidelity data from different sources, such as low-cost but noisy measurements, intermediate-resolution observations, and high-precision reference data. 
+In contrast, at deployment time, new cases typically arrive with only one fidelity of measurement available, reflecting limitations in cost, instrumentation, or timeliness. 
+By explicitly modeling this imbalance, the framework accommodates both the richness of multi-fidelity training data and the sparsity of test-time availability.
+
+Representative applications include healthcare, where wearable sensors provide abundant but noisy low-fidelity signals, while hospital instruments yield accurate but scarce high-fidelity data for predicting patient outcomes. 
+In engineering design and simulation, coarse-grid computational models can be combined with limited high-accuracy experiments to improve system response prediction. 
+In economics or finance, noisy but abundant survey data may be complemented by sparse yet accurate transactional records to infer latent risk factors. 
+These examples illustrate the broad relevance of the proposed formulation.
+
+\subsection{Research Challenges}
+
+Several key challenges motivate this research. 
+The first is identifiability, namely the difficulty of disentangling latent structures from noisy, multi-fidelity observations. 
+A second challenge is data imbalance, which arises from the need to effectively combine abundant low-fidelity data with scarce high-fidelity measurements. 
+A third challenge concerns computational tractability, since scalable Bayesian inference is required to approximate high-dimensional, hierarchical posteriors. 
+Finally, there is the issue of interpretability versus flexibility: surrogate models must be sufficiently expressive to capture nonlinear relationships while remaining interpretable and capable of providing meaningful uncertainty quantification.
+
+\subsection{Problem Statement}
+
+The problem addressed in this dissertation is to develop a Bayesian surrogate modeling framework that faithfully represents the hierarchical input–latent–output structure of complex systems, incorporates noisy multi-fidelity observations of latent variables, and provides predictive distributions of outputs under input-only, latent-only, and joint prediction scenarios. 
+The framework must further achieve scalable uncertainty quantification and interpretable inference, while addressing the difficulties posed by identifiability, data imbalance, and computational complexity. 
+This formal problem statement defines the scope of the methodological development in the following chapters, where we introduce the proposed Bayesian surrogate models, inference algorithms, and numerical evaluations.

@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Fitting Structure" id="0">
+    <mxGraphModel dx="877" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="X" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="X&#xa;Training input" vertex="1">
+          <mxGeometry height="74" width="150" x="70" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="W" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="W&#xa;Training output" vertex="1">
+          <mxGeometry height="74" width="150" x="760" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="Z" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;dashed=1;dashPattern=8 4;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="Z&#xa;Hidden latent state" vertex="1">
+          <mxGeometry height="94" width="190" x="395" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="PCE" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="PCE model&#xa;(fitted for X → Z)" vertex="1">
+          <mxGeometry height="94" width="140" x="235" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="POLY" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="Polynomial model&#xa;(fitted for Z → W)" vertex="1">
+          <mxGeometry height="94" width="140" x="605" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="X" style="endArrow=block;strokeColor=#000000;" target="PCE" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="PCE" style="endArrow=block;strokeColor=#000000;" target="Z" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="Z" style="endArrow=block;strokeColor=#000000;" target="POLY" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="POLY" style="endArrow=block;strokeColor=#000000;" target="W" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lab1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=17;fontFamily=Times New Roman;fontStyle=2;" value="fit Layer 1" vertex="1">
+          <mxGeometry height="26" width="120" x="150" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="lab2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=17;fontFamily=Times New Roman;fontStyle=2;" value="latent estimation" vertex="1">
+          <mxGeometry height="26" width="140" x="320" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="lab3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=17;fontFamily=Times New Roman;fontStyle=2;" value="fit Layer 2" vertex="1">
+          <mxGeometry height="26" width="120" x="555" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="lab4" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=17;fontFamily=Times New Roman;fontStyle=2;" value="output fitting" vertex="1">
+          <mxGeometry height="26" width="120" x="740" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="ZL" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="Z_L" vertex="1">
+          <mxGeometry height="54" width="90" x="285" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="ZM" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="Z_M" vertex="1">
+          <mxGeometry height="54" width="90" x="445" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="ZH" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=18;fontFamily=Times New Roman;" value="Z_H" vertex="1">
+          <mxGeometry height="54" width="90" x="605" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ZL" style="endArrow=block;strokeColor=#000000;dashed=1;" target="Z" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="ZM" style="endArrow=block;strokeColor=#000000;dashed=1;" target="Z" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="ZH" style="endArrow=block;strokeColor=#000000;dashed=1;" target="Z" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontFamily=Times New Roman;" value="Observed multi-fidelity training data for latent fitting" vertex="1">
+          <mxGeometry height="28" width="480" x="250" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontFamily=Times New Roman;fontStyle=2;" value="Structural view of the fitting model" vertex="1">
+          <mxGeometry height="28" width="340" x="320" y="65" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

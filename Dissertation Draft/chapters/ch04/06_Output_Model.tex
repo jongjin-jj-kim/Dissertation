@@ -1,0 +1,17 @@
+\subsection{Output Model}
+
+The final stage of the framework links latent variables to the observable output of interest. 
+In the true system, the output is generated according to an unknown mapping 
+\[
+W = g(\mathbf{Z}),
+\]
+which may be deterministic or probabilistic depending on whether residual variability is present. 
+In the probabilistic setting, we allow for an additive noise term,
+\[
+W = g(\mathbf{Z}) + \varepsilon_W,
+\]
+where $\varepsilon_W$ accounts for output-level uncertainty not explained by the latent state. 
+
+In practice, the function $g$ is approximated by a surrogate $\hat g$, such as a polynomial regression model, 
+which provides a tractable representation of the latent-to-output relationship. 
+This specification completes the generative hierarchy of the proposed framework: inputs drive latent variables, latent variables are observed through noisy multi-fidelity channels, and outputs are generated from latent states with residual noise.

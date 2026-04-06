@@ -1,0 +1,45 @@
+\chapter{INTRODUCTION}
+\label{ch:introduction}
+
+
+% [문단 1 요지]
+% 출발점은 Digital Twin이 아니라 통계 문제이다.
+% 복잡한 현실 시스템에는 직접 관측되지 않는 latent state가 있고,
+% 우리는 noisy한 센서 데이터로부터 이를 간접 추론해야 한다.
+% 핵심 문제는 latent state inference와 uncertainty quantification이다.
+Modern scientific and engineering systems often exhibit complex internal dynamics that cannot be directly observed. Although continuously monitored through sensor measurements, the quantities of primary interest—such as internal stress, degradation, or physiological states—remain latent and must be inferred indirectly. This fundamental mismatch poses a core statistical challenge: how to recover latent system states from noisy, heterogeneous observations while quantifying uncertainty throughout inference and prediction \cite{gelman2013bayesian,west1997bayesian}.
+
+
+% [문단 2 요지]
+% 이 문제가 왜 특히 어려운 통계 문제인지 구체화한다.
+% 센서마다 noise 특성이 다르고, 시스템 구조는 불완전하며,
+% 데이터는 시간에 따라 변하고, fidelity도 서로 다르다.
+% 전통적인 통계 모델은 이런 복잡성을 다루지 못한다.
+These challenges intensify with multiple uncertainty sources. Observation noise varies across sensing modalities. System dynamics are often only partially understood. Data generating processes evolve over time. Data arrive at multiple fidelity levels, balancing accuracy against cost and availability. Classical statistical models, built on assumptions of fully observed variables and homogeneous noise, cannot adequately address reliable inference and prediction in such settings \cite{kennedy2001bayesian}.
+
+
+% [문단 3 요지]
+% 기존 surrogate 모델들의 장단점 명확히 제시.
+% GP, PCE 등은 효율적이지만 단층 input-output 구조로,
+% latent state와 multi-fidelity 특성을 구조적으로 반영하지 못한다.
+Surrogate modeling offers a widely adopted solution for uncertainty quantification in complex systems. Gaussian process regression, polynomial chaos expansion, and spline based models deliver efficient nonlinear approximations with uncertainty propagation. Yet these approaches typically construct single layer mappings from inputs to outputs, assuming all relevant states are either observed or subsumed within undifferentiated noise. Latent process dominated systems with multi fidelity data violate these foundational assumptions.
+
+
+% [문단 4 요지]
+% Latent variable + Bayesian hierarchical modeling을 자연스러운 대안으로 제시.
+% Latent variable은 내부 상태 표현, Bayesian은 추론과 업데이트를 위한 체계적 틀 제공.
+Latent variable models naturally describe such systems. Latent variables explicitly represent unobservable internal states, cleanly separating structural variability from measurement noise. Bayesian hierarchical modeling provides the coherent framework needed to jointly model latent states, measurement processes, and system dynamics—enabling inference, uncertainty quantification, and sequential updating with incoming data \cite{gelman2013bayesian}.
+
+
+% [문단 5 요지]
+% Digital Twin을 모든 통계적 난제가 동시에 나타나는 대표 응용으로 소개.
+% 기존 DT 연구는 시스템 아키텍처에 치중하고 통계적 구조는 암시적이다.
+The Digital Twin paradigm exemplifies these statistical challenges converging in practice. Digital Twins couple physical systems with continuously updated digital representations for monitoring, prediction, and decision making. Despite widespread adoption across engineering, manufacturing, and healthcare, most formulations prioritize system integration and computational architecture over explicit statistical structure.
+
+
+% [문단 6 요지]
+% 논문의 핵심 기여를 분명히 선언.
+% 1) DT를 통계적으로 재정의 (latent variable system)
+% 2) Two-layer Bayesian latent surrogate framework 제안
+% 3) Multi-fidelity, calibration, sequential updating, UQ 지원
+In this dissertation, we reframe Digital Twins as dynamically evolving latent variable systems under noisy heterogeneous observation. We develop a two layer Bayesian latent surrogate framework that explicitly models fidelity specific noise while separating input to latent and latent to output mappings. This approach supports calibrated inference, sequential updating, and uncertainty aware predictions for partially observed complex systems.

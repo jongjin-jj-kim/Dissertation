@@ -1,0 +1,23 @@
+\section{Surrogate Modeling and Statistical Emulation}
+
+% [한글 주석 1: 섹션 역할]
+% "계산이 무거운 복잡 시스템 대신 빠른 대체 모델(surrogate)을 만드는 방법들"
+% 1장에서 언급했던 GP/PCE 등의 실제 방법들을 체계적으로 정리
+Surrogate models enable computationally efficient uncertainty quantification by approximating expensive simulators or physical processes. These statistical emulators balance predictive accuracy, uncertainty quantification, and evaluation speed, making them essential tools for uncertainty propagation in complex computational models.
+
+% [한글 주석 2: Classical surrogate 방법들 (핵심 3가지)]
+% 가장 널리 쓰이는 GP, PCE, Response Surface를 간결하게 정리
+Gaussian process regression dominates nonparametric surrogate modeling through its closed form uncertainty quantification and flexible kernel structures \cite{stein1999interpolation, rasmussen2006gaussian}. Polynomial chaos expansion provides spectral convergence for smooth functions using orthogonal polynomial bases \cite{xiu2002wiener, xiu2010numerical}. Response surface methodology offers simple parametric approximations through designed experiments, though its flexibility is limited to low-order polynomial structures \cite{myers2016response}.
+
+% [한글 주석 3: Modern 확장 방법들]
+% 고차원, 복잡한 함수에 대한 최신 접근들
+Modern surrogate development addresses dimensionality and nonlinearity challenges. Multi-fidelity Gaussian processes exploit correlations between simulations of varying accuracy and cost to improve predictive performance \cite{kennedy2001bayesian}. Additive and tensor product Gaussian processes mitigate curse of dimensionality through structured covariance decomposition \cite{duvenaud2011additive}. Neural network based emulators sacrifice theoretical guarantees for empirical flexibility in very high dimensions.
+
+% [한글 주석 4: Surrogate의 한계 (당신 연구와 연결)]
+% "input→output 직접 매핑"의 근본적 문제 지적
+Despite these advances, most surrogate models focus on direct input–output mappings that bypass intermediate system states. As a result, structural mechanisms governing system behavior remain unmodeled, and uncertainty associated with latent processes is absorbed into residual error terms. While multi-fidelity extensions improve data efficiency, they rarely incorporate explicit latent representations that support interpretation, calibration, and sequential updating.
+
+% [한글 주석 5: 한계 + 다음 섹션 연결]
+% "latent state를 명시적으로 다루면서도 효율적인 surrogate가 필요"
+% 04 Multi Fidelity로 연결
+The direct input–output paradigm limits the ability of surrogate models to support interpretable state estimation and structured uncertainty propagation. The following section examines multi-fidelity modeling techniques that address heterogeneous data sources while highlighting the need for surrogate models capable of interacting with latent system representations.

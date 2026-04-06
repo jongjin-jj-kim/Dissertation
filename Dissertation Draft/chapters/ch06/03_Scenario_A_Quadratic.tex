@@ -1,0 +1,78 @@
+\section{Scenario A: Quadratic Output Model}
+\label{sec:scenario_a_quadratic}
+
+In the first scenario, we consider a quadratic mapping in Layer~2 to validate the methodology under a controlled setting. 
+The latent space is generated with multiple fidelity levels, and the proposed method aims to recover the true latent structure and produce calibrated predictions. 
+
+\subsection{Latent Field Observations by Fidelity}
+
+Figure~\ref{fig:ch06-heatmaps-all} shows the heatmaps for the latent variables $Z_1$–$Z_4$ at low, medium, and high fidelities, compared to the ground truth. 
+As fidelity increases, noise diminishes and structural patterns become clearer.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{chapters/ch06/Heatmap_Observation_Fidelity_Z1.png}
+        \caption{$Z_1$}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{chapters/ch06/Heatmap_Observation_Fidelity_Z2.png}
+        \caption{$Z_2$}
+    \end{subfigure}
+
+    \vspace{0.8em}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{chapters/ch06/Heatmap_Observation_Fidelity_Z3.png}
+        \caption{$Z_3$}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{chapters/ch06/Heatmap_Observation_Fidelity_Z4.png}
+        \caption{$Z_4$}
+    \end{subfigure}
+    \caption{Heatmaps of latent variables $Z_1$–$Z_4$ across fidelity levels. Low fidelity (L) introduces strong noise, medium fidelity (M) reduces variance, and high fidelity (H) approximates the ground truth closely.}
+    \label{fig:ch06-heatmaps-all}
+\end{figure}
+
+\subsection{Density Comparisons in Latent Space}
+
+We further evaluate the density distributions for each latent block. 
+Figure~\ref{fig:ch06-density-train} compares the true distribution, observed fidelities, and the predicted distribution in the training set. 
+The predicted densities align more closely with the high-fidelity observations, indicating successful calibration.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{chapters/ch06/Density_Latent_Trainset.png}
+    \caption{Density comparison for latent variables ($Z_1$–$Z_4$) on the training set. 
+    Predicted distributions (blue) are well aligned with the true distributions and high-fidelity observations, outperforming low- and medium-fidelity counterparts.}
+    \label{fig:ch06-density-train}
+\end{figure}
+
+\subsection{Posterior Calibration on Test Grids}
+
+Calibration performance is further illustrated in Figure~\ref{fig:ch06-density-test-z2}, which presents density comparisons for $Z_2$ across test grid points. 
+Predicted distributions are corrected towards the high-fidelity targets, demonstrating posterior calibration.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{chapters/ch06/Density_Latent_Testset_Z2.png}
+    \caption{Density comparison for $Z_2$ at different test grid points. 
+    Grey curves represent predicted distributions, green curves indicate calibrated high-fidelity posteriors, and dashed lines denote true latent values.}
+    \label{fig:ch06-density-test-z2}
+\end{figure}
+
+\subsection{Quantitative Metrics}
+
+Finally, Figure~\ref{fig:ch06-metrics-layer1} summarizes performance metrics (RMSE, KL divergence, Kolmogorov distance) across fidelities and predictions. 
+The results confirm systematic improvement from low to medium, to high fidelity, and finally to the predicted posterior.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{chapters/ch06/Metric_Layer1.png}
+    \caption{Quantitative metrics (RMSE, KL divergence, and Kolmogorov distance) for each latent block $Z_1$–$Z_4$. 
+    Performance improves consistently across fidelity levels (L, M, H) and is best in the predicted posterior (Pred).}
+    \label{fig:ch06-metrics-layer1}
+\end{figure}

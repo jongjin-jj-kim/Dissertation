@@ -1,0 +1,14 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Core components of a Digital Twin, consisting of a physical system, a digital model, and a bidirectional data connection that enables continuous estimation, prediction, and updating.}}{13}{figure.caption.6}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Core components of an asset--twin system from a statistical perspective: physical state ($S$), digital state ($D$), observational data ($O$), control inputs ($U$), quantities of interest ($Q$), and reward ($R$). The diagram illustrates the coupling between physical and digital spaces and highlights how observations update the digital state to support prediction and decision-making. Adapted from Kapteyn et al.\ \cite {kapteyn2021pgm}.}}{20}{figure.caption.7}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Distribution of input samples for training (left) and test (right). Training inputs are randomly sampled to reflect stochastic variability, while test inputs are generated from a structured grid to evaluate generalization performance.}}{82}{figure.caption.17}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Heatmaps of latent variables $Z_1$–$Z_4$ across fidelity levels. Low fidelity (L) introduces strong noise, medium fidelity (M) reduces variance, and high fidelity (H) approximates the ground truth closely.}}{83}{figure.caption.18}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Density comparison for latent variables ($Z_1$–$Z_4$) on the training set. Predicted distributions (blue) are well aligned with the true distributions and high-fidelity observations, outperforming low- and medium-fidelity counterparts.}}{84}{figure.caption.19}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Density comparison for $Z_2$ at different test grid points. Grey curves represent predicted distributions, green curves indicate calibrated high-fidelity posteriors, and dashed lines denote true latent values.}}{85}{figure.caption.20}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Quantitative metrics (RMSE, KL divergence, and Kolmogorov distance) for each latent block $Z_1$–$Z_4$. Performance improves consistently across fidelity levels (L, M, H) and is best in the predicted posterior (Pred).}}{86}{figure.caption.21}%
+\addvspace {10\p@ }

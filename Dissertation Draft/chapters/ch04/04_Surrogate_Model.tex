@@ -1,0 +1,36 @@
+% chapters/ch04/01_Surrogate_Model_Design.tex
+\section{Surrogate Model Design}
+\label{sec:surrogate_design}
+
+To implement the Bayesian latent-variable framework under the functional assumptions described in Section~\ref{sec:functional_model_assumptions}, we require surrogate models that approximate the unknown mappings $f: \mathbf{X} \to \mathbf{Z}$ and $g: \mathbf{Z} \to W$. The surrogate design must balance three competing goals: flexibility, uncertainty quantification, and computational tractability. 
+
+\subsection{Design Principles}
+
+The surrogate models are selected with several guiding principles in mind. First, they must provide probabilistic support so that they integrate naturally with Bayesian inference and allow posterior uncertainty to be propagated consistently. Second, their basis functions should align with the known or assumed input distributions, a property that greatly improves approximation efficiency. Third, scalability must be maintained, since the models should remain computationally feasible even in moderately high-dimensional settings or when the number of high-fidelity data points is limited. Finally, interpretability is important, particularly for the output mapping, so that predictions are not only accurate but also diagnostically meaningful.
+
+\subsection{Surrogate for Input-to-Latent Mapping ($f$)}
+
+The mapping $f: \mathbf{X} \to \mathbf{Z}$ is central for inferring hidden system states. Several surrogate candidates are available, including Polynomial Chaos Expansions (PCE), Gaussian Process Regression (GPR), and spline-based regression models. PCE is chosen as the primary surrogate for $f$ in this dissertation. The reason is twofold. On the theoretical side, PCE leverages orthogonal polynomial bases that are distribution-matched to the inputs, such as Hermite polynomials for Gaussian inputs or Legendre polynomials for uniform inputs. This guarantees efficient approximation of functional variability while maintaining strong connections to the input distributions. On the practical side, PCE admits closed-form expressions for variance decomposition and Sobol sensitivity indices, which makes it particularly well-suited for uncertainty quantification. Compared with GPR, which offers local flexibility but suffers from cubic computational cost $\mathcal{O}(n^3)$, PCE scales more gracefully with data size once the polynomial order is fixed, and it avoids the need for kernel hyperparameter optimization. Compared with splines, which adapt well in low dimensions but lack a natural probabilistic interpretation, PCE directly supports variance analysis and Bayesian embedding. For these reasons, PCE is adopted as the primary surrogate for Layer 1, with GPR and splines considered only as comparative baselines.
+
+\subsection{Surrogate for Latent-to-Output Mapping ($g$)}
+
+The mapping $g: \mathbf{Z} \to W$ differs from $f$, since the distribution of latent variables is not directly known. 
+Distribution-specific orthogonal expansions such as PCE cannot be applied straightforwardly in this setting. 
+Instead, we adopt a general parametric polynomial surrogate of the form
+\[
+\hat{g}(\mathbf{Z}) = \gamma_0 + \sum_{j=1}^{d_Z} \gamma_j Z_j + \sum_{j \leq k} \gamma_{jk} Z_j Z_k + \cdots,
+\]
+where the expansion order can be chosen according to modeling needs. 
+This formulation is flexible enough to capture nonlinear effects and interactions among latent dimensions, while remaining computationally efficient and interpretable. 
+In practice, lower-order expansions (e.g., linear or quadratic) are often sufficient and help mitigate identifiability issues and overfitting, but the framework allows higher-order terms when justified by data complexity.
+
+
+\subsection{Coupling with Multi-Fidelity Observations}
+
+Since latent variables are observed only through noisy fidelity-specific sensors, surrogate models must incorporate fidelity-aware priors. For the $f$ surrogate, fidelity primarily influences the variance structure in $p(\mathbf{Z}_\theta \mid \mathbf{Z})$. For the $g$ surrogate, fidelity affects posterior inference by weighting the relative contributions of high- and low-quality latent observations. This design ensures that high-fidelity observations dominate fine-scale calibration, while low-fidelity data still contribute to the learning of broad trends.
+
+\subsection{Computational Considerations}
+
+To maintain computational tractability, several strategies are employed. Sparse PCE expansions are used to reduce the number of active polynomial terms without sacrificing approximation quality. Hybrid inference schemes, such as Gibbs sampling combined with Metropolis–Hastings updates, are employed for posterior sampling of surrogate parameters. Regularization through Gaussian or Laplace priors is further introduced to stabilize estimation and prevent overfitting of polynomial or regression coefficients. Together, these measures ensure that the surrogate design remains scalable and stable.
+
+

@@ -1,0 +1,37 @@
+# 0509 Comments
+
+KL divergence with Kernels. (Look into Kernels)
+
+KL  <-  replicate(1000, {x  <-  rnorm(100)
+                         y <- rt(100, df=5)
+                         KL_est(x, y)})
+hist(KL, prob=TRUE)
+
+KL_est  <-  function(x, y)   {
+    dx  <-  diff(sort(unique(x)))
+    dy  <-  diff(sort(unique(y)))
+    ex  <-  min(dx) ; ey  <-  min(dy)
+    e   <-  min(ex, ey)/2
+    n   <-  length(x)    
+    P  <-   my.ecdf(x) ; Q  <-  my.ecdf(y)
+    KL  <-  sum( log( (P(x)-P(x-e))/(Q(x)-Q(x-e)))) / n
+    KL              
+}
+
+my.ecdf  <-  function(x)   {
+    x   <-   sort(x)
+    x.u <-   unique(x)
+    n  <-  length(x) 
+    x.rle  <-  rle(x)$lengths
+    y  <-  (cumsum(x.rle)-0.5) / n
+    FUN  <-  approxfun(x.u, y, method="linear", yleft=0, yright=1, rule=2)
+    FUN
+}
+
+Empirical KL divergence
+
+Research on the following:
+
+Komogoroph Distance (CDF)
+
+L2 Distance

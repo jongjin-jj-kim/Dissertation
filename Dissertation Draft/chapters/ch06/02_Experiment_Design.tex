@@ -1,0 +1,92 @@
+% chapters/ch06/02_Experiment_Design.tex
+\section{Experiment Design and Simulation Framework}
+\label{sec:experiment_design}
+
+This section outlines the experimental design used to validate the proposed Bayesian latent surrogate modeling framework. Instead of relying on ad-hoc simulation scripts, we developed a structured \textbf{configuration-driven simulation tool}, which enables flexible experiment setup, reproducibility, and systematic evaluation across multiple surrogate modeling choices.
+
+\subsection{Configuration-Driven Framework}
+
+All simulation experiments were specified using a YAML-based configuration file. The configuration file encodes the following components:
+
+\begin{itemize}
+    \item \textbf{Input distributions:} definition of input variables, including type (Gaussian, Uniform), parameters, and dimensionality.
+    \item \textbf{Latent functions:} mapping functions $f: \mathbf{X} \to \mathbf{Z}$ with options for nonlinear forms (e.g., sinusoidal, quadratic, interaction terms).
+    \item \textbf{Output functions:} mapping $g: \mathbf{Z} \to W$, specified by polynomial order and basis structure.
+    \item \textbf{Observation fidelity:} number of fidelity levels (L, M, H) with associated noise priors (Inverse-Gamma hyperparameters).
+    \item \textbf{Model estimation settings:} polynomial degree for PCE, prior type (Gaussian or Laplace), and sampling method (Gibbs, Metropolis-within-Gibbs).
+    \item \textbf{Evaluation metrics:} RMSE, $R^2$, coverage probability, KL divergence, Wasserstein distance, and computational cost.
+\end{itemize}
+
+This design allows each experiment to be fully specified by a single configuration file, which can be reused or modified to test alternative scenarios.
+
+\subsection{Simulation Tool Implementation}
+
+The simulation tool was implemented in \texttt{R} with modular components:
+\begin{itemize}
+    \item \textbf{Data generator:} reads input distribution definitions from the config file and produces synthetic samples.
+    \item \textbf{Latent block module:} applies the specified latent functions and generates noisy multi-fidelity observations.
+    \item \textbf{Model estimation module:} fits surrogate models (PCE, GPR, spline) to training data and performs posterior inference based on prior definitions.
+    \item \textbf{Prediction module:} propagates uncertainty through both layers and produces posterior predictive distributions.
+    \item \textbf{Evaluation module:} computes all configured performance metrics and outputs results in standardized tables and figures.
+\end{itemize}
+
+\subsection{Advantages of the Config-Based Approach}
+
+The use of a configuration-driven simulation framework provides several advantages:
+\begin{itemize}
+    \item \textbf{Reproducibility:} Every experiment is fully defined by a config file, ensuring results can be exactly replicated.
+    \item \textbf{Flexibility:} Modifications (e.g., changing polynomial degree, switching priors) require only changes in the config file.
+    \item \textbf{Comparability:} Competing surrogate models (PCE, GPR, Spline) can be benchmarked under identical experimental conditions.
+    \item \textbf{Scalability:} The modular design supports high-dimensional inputs, multiple latent blocks, and varying fidelity levels.
+\end{itemize}
+
+\subsection{Illustrative Example}
+
+An illustrative configuration file for a 2-dimensional input experiment is shown below:
+
+\begin{verbatim}
+inputs:
+  - name: X1
+    distribution: Normal
+    mean: 0
+    sd: 1
+  - name: X2
+    distribution: Uniform
+    min: -1
+    max: 1
+
+latent_functions:
+  - type: nonlinear
+    form: "sin(X1) + X2^2"
+
+output_function:
+  type: polynomial
+  degree: 2
+
+fidelity_levels:
+  - name: L
+    noise_prior: {shape: 20, rate: 80}
+  - name: M
+    noise_prior: {shape: 35, rate: 80}
+  - name: H
+    noise_prior: {shape: 100, rate: 100}
+
+priors:
+  beta: Gaussian
+  gamma: Laplace
+
+evaluation:
+  metrics: [RMSE, R2, KL, Coverage, Wasserstein]
+\end{verbatim}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{chapters/ch06/Input_Distribution_Trainset_Testset.png}
+    \caption{Distribution of input samples for training (left) and test (right). 
+    Training inputs are randomly sampled to reflect stochastic variability, while test inputs are generated from a structured grid to evaluate generalization performance.}
+    \label{fig:ch06-input-split}
+\end{figure}
+
+
+This configuration produces a structured workflow: data generation $\to$ latent estimation $\to$ output inference $\to$ evaluation.

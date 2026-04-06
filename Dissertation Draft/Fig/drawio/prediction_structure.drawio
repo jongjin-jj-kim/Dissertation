@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Prediction Diagram v2" id="0">
+    <mxGraphModel dx="1063" dy="833" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=20;fontStyle=1;" value="Prediction as Latent State Construction" vertex="1">
+          <mxGeometry height="40" width="700" x="350" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="fhat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="Layer 1 Model&#xa;$\hat f : \mathbf{X} \to \mathbf{Z}$" vertex="1">
+          <mxGeometry height="80" width="220" x="100" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="ghat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" value="Layer 2 Model&#xa;$\hat g : \mathbf{Z} \to W$" vertex="1">
+          <mxGeometry height="80" width="220" x="690" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="xnew" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="$\mathbf{X}_{new}$" vertex="1">
+          <mxGeometry height="60" width="150" x="100" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="zobs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="$\mathbf{Z}_{\theta,new}$&#xa;(L, M, H)" vertex="1">
+          <mxGeometry height="60" width="200" x="100" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="zblock" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;" value="Latent State Construction" vertex="1">
+          <mxGeometry height="320" width="280" x="350" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="uncal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;" value="Uncalibrated&#xa;$\hat Z = \hat f(\mathbf{X}_{new})$" vertex="1">
+          <mxGeometry height="70" width="240" x="370" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="cal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;" value="Calibrated&#xa;$p(\mathbf{Z}_{new} | \hat f(\mathbf{X}_{new}), \mathbf{Z}_{\theta,new})$" vertex="1">
+          <mxGeometry height="90" width="240" x="370" y="305" as="geometry" />
+        </mxCell>
+        <mxCell id="obs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;" value="Observation Only&#xa;$\hat Z = \text{Infer}(\mathbf{Z}_{\theta,new})$" vertex="1">
+          <mxGeometry height="70" width="240" x="370" y="415" as="geometry" />
+        </mxCell>
+        <mxCell id="wout" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="$\hat W = \hat g(\hat Z)$" vertex="1">
+          <mxGeometry height="80" width="180" x="950" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="xnew" target="fhat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="fhat" target="zblock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="zobs" target="zblock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="zblock" target="ghat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ghat" target="wout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

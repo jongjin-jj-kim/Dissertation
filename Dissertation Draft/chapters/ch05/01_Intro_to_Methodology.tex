@@ -1,0 +1,20 @@
+\section{Introduction to Methodology}
+\label{sec:intro_methodology}
+
+% [한글 주석]
+% 이 섹션은 Chapter 5 전체의 방향을 잡아주는 introduction이다.
+% 핵심은 "우리가 정의한 Bayesian latent framework를 실제로 어떻게 계산할 것인가"를 설명하는 것.
+% 기존 Phase 구조는 유지하되, 이후 Layer 1 / Layer 2 구조로 자연스럽게 이어지도록 정리한다.
+% 또한 dependent / independent case를 이후에 다룬다는 것을 여기서 미리 밝혀준다.
+
+This chapter presents the computational methodology for implementing the Bayesian latent surrogate modeling framework introduced in Chapter~\ref{ch04_framework}. While the previous chapter established the model structure, prior assumptions, and surrogate representations, the present chapter focuses on how these components are estimated in practice. The goal is to construct a principled and computationally efficient procedure for latent estimation, surrogate model fitting, and posterior inference, while preserving uncertainty quantification across both latent and output layers.
+
+The proposed methodology is organized around a two-layer computational structure that mirrors the generative model. In the first layer, latent variables $\mathbf{Z}$ are inferred from observable inputs $\mathbf{X}$ and noisy multi-fidelity measurements $\mathbf{Z}_\theta$. This step relies on surrogate modeling, where Polynomial Chaos Expansion (PCE) is used to construct orthogonal polynomial basis functions, and the associated coefficients $\boldsymbol{\beta}$ are estimated under regularization. Depending on the modeling choice, Gaussian or Laplace priors are imposed to ensure stable estimation in the presence of noise or high-dimensional inputs.
+
+In the second layer, the relationship between latent variables and the observed outputs $\mathbf{W}$ is modeled through a regression structure defined on the latent space. Bayesian inference is performed to estimate the parameters governing this mapping, including regression coefficients $\boldsymbol{\gamma}$ and noise variance $\sigma_W^2$. Because conjugacy may not hold in general polynomial specifications, posterior inference is carried out using a combination of Gibbs sampling and Metropolis--Hastings updates. This formulation allows uncertainty in latent estimation to propagate naturally into the output layer.
+
+The separation into two computational layers serves both theoretical and practical purposes. From a theoretical perspective, it aligns the estimation procedure with the assumed hierarchical structure of the model. From a computational perspective, it enables a hybrid strategy in which analytically tractable updates are used whenever possible, while sampling-based methods are employed only where necessary. This balance provides both numerical stability and modeling flexibility.
+
+An additional consideration in the computational design is the dependence structure among latent variables. In some settings, latent components may be assumed conditionally independent given the inputs, leading to simplified estimation procedures. In more general settings, however, dependencies among latent variables must be explicitly modeled, which introduces additional complexity in both estimation and posterior sampling. For this reason, the methodology is developed for both independent and dependent latent structures, and the corresponding algorithms are presented in parallel where appropriate.
+
+The remainder of this chapter is organized according to the computational flow of the framework. We first describe the fitting procedures for the latent layer (Layer 1) and the output layer (Layer 2), followed by the corresponding prediction procedures for each layer. Throughout, particular attention is given to uncertainty propagation, numerical stability, and the interaction between surrogate approximation and Bayesian inference.

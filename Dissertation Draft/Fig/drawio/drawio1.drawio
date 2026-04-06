@@ -1,0 +1,56 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Traditional vs Real Compact" id="0">
+    <mxGraphModel dx="1414" dy="751" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;" value="Traditional vs. Real System Representation" vertex="1">
+          <mxGeometry height="30" width="580" x="210" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="label_left" parent="1" style="text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" value="Traditional Approach" vertex="1">
+          <mxGeometry height="24" width="220" x="140" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label_right" parent="1" style="text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" value="Real System" vertex="1">
+          <mxGeometry height="24" width="260" x="535" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="input_left" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;align=center;verticalAlign=middle;" value="Input" vertex="1">
+          <mxGeometry height="50" width="110" x="120" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="output_left" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;align=center;verticalAlign=middle;" value="Output" vertex="1">
+          <mxGeometry height="50" width="110" x="270" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="input_right" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;align=center;verticalAlign=middle;" value="Input" vertex="1">
+          <mxGeometry height="50" width="110" x="460" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="latent_right" parent="1" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;arcSize=12;align=center;verticalAlign=middle;" value="Latent" vertex="1">
+          <mxGeometry height="50" width="110" x="610" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="output_right" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;align=center;verticalAlign=middle;" value="Output" vertex="1">
+          <mxGeometry height="50" width="110" x="760" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="obs_right" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;align=center;verticalAlign=middle;" value="Multi-fidelity observations" vertex="1">
+          <mxGeometry height="55" width="160" x="585" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="input_left" style="endArrow=block;html=1;rounded=0;" target="output_left">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="input_right" style="endArrow=block;html=1;rounded=0;" target="latent_right">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="latent_right" style="endArrow=block;html=1;rounded=0;" target="output_right">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="obs_right" style="endArrow=block;html=1;rounded=0;" target="latent_right">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="665" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=1;fontSize=11;align=center;verticalAlign=middle;" value="Indirect and noisy information" vertex="1">
+          <mxGeometry height="20" width="180" x="575" y="280" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

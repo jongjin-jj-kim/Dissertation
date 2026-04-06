@@ -1,0 +1,34 @@
+
+\section{Introduction}
+
+
+This chapter presents the numerical experiments conducted to evaluate the proposed Bayesian latent surrogate modeling framework. The goal is to demonstrate how the methodology introduced in Chapter~\ref{ch05_methodology} performs in practice when applied to synthetic data and controlled benchmark problems. 
+
+The results are organized to separately examine the two key layers of the framework:
+\begin{enumerate}
+    \item \textbf{Layer 1 (Input $\rightarrow$ Latent)}: Estimation of latent variables $\mathbf{Z}$ from input features $\mathbf{X}$ under multi-fidelity observations.
+    \item \textbf{Layer 2 (Latent $\rightarrow$ Output)}: Prediction of system outputs $W$ based on inferred latent variables using Bayesian regression and posterior sampling.
+\end{enumerate}
+
+\subsection{Objectives of Numerical Evaluation}
+
+The numerical results are designed to address the following objectives:
+\begin{itemize}
+    \item \textbf{Accuracy:} How well does the surrogate capture the true latent and output mappings compared to ground truth?
+    \item \textbf{Uncertainty quantification:} Does the Bayesian formulation provide well-calibrated posterior distributions and credible intervals?
+    \item \textbf{Efficiency:} How do computational requirements scale relative to alternative surrogate models such as Gaussian Process Regression (GPR) and spline-based regression?
+    \item \textbf{Robustness:} Can the model effectively combine multi-fidelity observations to improve inference compared to single-fidelity baselines?
+\end{itemize}
+
+\subsection{Structure of Results}
+
+The chapter is organized as follows:
+
+\begin{itemize}
+    \item \textbf{Section~\ref{sec:experiment_design}} introduces the overall experimental design, including the configuration-driven simulation tool, input sampling strategy, and fidelity-level setup.
+    \item \textbf{Section~\ref{sec:scenario_a_quadratic}} investigates \emph{Scenario A}, where the second-layer mapping between latent variables and outputs is quadratic. This controlled case provides a benchmark for assessing accuracy and posterior calibration.
+    \item \textbf{Section~\ref{sec:scenario_b_borehole}} examines \emph{Scenario B}, where the second-layer mapping adopts the well-known borehole function from multi-fidelity modeling literature. This scenario demonstrates the applicability of the proposed framework in a more realistic, non-linear setting.
+    \item \textbf{Section~\ref{sec:prediction_results}} summarizes prediction results across both scenarios, highlighting posterior inference performance, calibration of latent states, and predictive accuracy in outputs.
+\end{itemize}
+
+Together, these experiments provide comprehensive evidence of the model’s ability to reconcile multi-fidelity latent observations, propagate uncertainty, and adapt to different functional forms of the output mapping.

@@ -1,0 +1,190 @@
+\section{Prediction Framework and Scenarios}
+\label{sec:prediction_framework}
+
+% [한글 주석]
+% 이 섹션은 모델을 "어떻게 사용할 것인가"를 정의하는 부분이다.
+% 특히 test time에서 어떤 정보가 주어지느냐에 따라
+% prediction 방식과 uncertainty 구조가 달라진다는 점을 formal하게 설명한다.
+% 이 구조는 이후 simulation design과 evaluation의 기준이 된다.
+
+A key component of the proposed Bayesian latent-variable framework is the prediction strategy at test time. Depending on which components of the system are observed, predictions may rely on inputs, latent measurements, or both. Because the model explicitly separates input, latent, and output layers, it naturally supports multiple prediction modes that differ in how information is used and how uncertainty propagates.
+
+These prediction scenarios are not merely descriptive but define the evaluation structure of the proposed framework. By comparing predictive performance and uncertainty across these settings, we assess how different sources of information contribute to accuracy and calibration.
+
+\subsection{Prediction Scenarios}
+
+% [한글 주석]
+% 세 가지 시나리오를 먼저 표로 요약
+% 이후 각 시나리오를 수식으로 설명
+
+Table~\ref{tab:prediction_scenarios} summarizes the three prediction scenarios considered in this framework.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Prediction scenarios at test time.}
+\label{tab:prediction_scenarios}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Scenario} & \textbf{Description} \\
+\midrule
+Input-only & Only $\mathbf{X}_{\text{new}}$ is observed; latent variables are inferred via $\hat f$ and propagated to outputs through $\hat g$. \\
+Latent-only & Only $\mathbf{Z}^{\theta}_{\text{new}}$ is observed; outputs are predicted via $\hat g$ after denoising the latent state. \\
+Joint (Input+Latent) & Both $\mathbf{X}_{\text{new}}$ and $\mathbf{Z}^{\theta}_{\text{new}}$ are available; predictions combine both sources for improved calibration. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Input-Only Prediction}
+
+% [한글 주석]
+% 가장 기본적인 상황
+% X만 주어지고 Z는 완전히 추정해야 함
+% uncertainty 가장 큼
+
+In many practical applications, only the input variables $\mathbf{X}$ are available, and the goal is to predict the output $W$. In this setting, latent variables must be inferred as an intermediate step.
+
+The predictive distribution is given by
+\[
+p(W \mid \mathbf{X}) = \int p(W \mid \mathbf{Z}) \, p(\mathbf{Z} \mid \mathbf{X}) \, d\mathbf{Z}.
+\]
+
+This scenario relies heavily on the surrogate mapping from inputs to latent states, since the latent variables are not directly observed. As a result, uncertainty arises from both the input-to-latent approximation and the latent-to-output mapping, making this the most challenging and uncertainty-prone prediction setting.
+
+\subsection{Latent-Only Prediction}
+
+% [한글 주석]
+% latent measurement가 주어지는 경우
+% X 없이도 prediction 가능
+% surrogate f 의존도 감소
+
+In other settings, noisy or partial observations of the latent variables $\mathbf{Z}_\theta$ may be available, while the inputs $\mathbf{X}$ are not observed or not required. In this case, prediction focuses on mapping latent information directly to the output.
+
+The predictive distribution is
+\[
+p(W \mid \mathbf{Z}_\theta) = \int p(W \mid \mathbf{Z}) \, p(\mathbf{Z} \mid \mathbf{Z}_\theta) \, d\mathbf{Z}.
+\]
+
+Compared to the input-only scenario, this setting reduces reliance on the input-to-latent surrogate. Because the latent state is partially observed, uncertainty is generally lower, although it still depends on the noise level associated with the observed fidelity.
+
+\subsection{Joint Prediction}
+
+% [한글 주석]
+% 가장 일반적인 경우
+% X와 Z를 동시에 활용
+% Bayesian fusion
+
+In the most general setting, both inputs $\mathbf{X}$ and latent measurements $\mathbf{Z}_\theta$ are available. This scenario integrates information from both sources to produce predictions.
+
+The predictive distribution is given by
+\[
+p(W \mid \mathbf{X}, \mathbf{Z}_\theta) 
+= \int p(W \mid \mathbf{Z}) \, p(\mathbf{Z} \mid \mathbf{X}, \mathbf{Z}_\theta) \, d\mathbf{Z}.
+\]
+
+This approach combines the strengths of the previous two scenarios. By incorporating both input-driven predictions and observed latent information, it allows improved accuracy and reduced uncertainty. From a Bayesian perspective, this represents the most data-efficient prediction strategy.
+
+\subsection{Implications for Uncertainty Quantification}
+
+% [한글 주석]
+% 시나리오별로 uncertainty가 어떻게 달라지는지 설명
+% bullet 대신 서술형 유지
+
+These prediction scenarios illustrate how uncertainty propagates under different information regimes. In the input-only case, uncertainty is dominated by surrogate approximation in both the input-to-latent and latent-to-output mappings. In the latent-only case, uncertainty is reduced because the latent state is partially observed, although it still depends on measurement noise. In the joint scenario, uncertainty is further reduced through the integration of heterogeneous information sources, leading to the most calibrated and efficient predictions.
+
+% [한글 주석]
+% 이 부분이 중요: evaluation과 연결
+
+These differences provide a natural framework for evaluating the proposed model. By comparing predictive accuracy, uncertainty calibration, and distributional consistency across the three scenarios, we can quantify the value of latent measurements and the effectiveness of multi-fidelity information integration within the Bayesian surrogate framework.
+
+\section{Evaluation Metrics}
+\label{sec:evaluation_metrics}
+
+% [한글 주석]
+% 이 섹션은 모델 성능을 평가하기 위한 기준을 정의한다.
+% 본 프레임워크는 단순 예측 정확도뿐만 아니라,
+% latent reconstruction, uncertainty quantification,
+% 그리고 distributional calibration까지 평가하는 것이 핵심이다.
+
+Model performance is evaluated along four complementary dimensions: latent reconstruction accuracy, output prediction accuracy, uncertainty quantification, and distributional calibration. Because the proposed framework aims to jointly model latent structures and predictive uncertainty, evaluation must go beyond standard point prediction metrics.
+
+\subsection{Latent Reconstruction Accuracy}
+
+% [한글 주석]
+% latent variable 복원 성능 평가
+% surrogate model (Layer 1) 비교에서 가장 중요한 metric
+
+To assess the quality of latent reconstruction, we evaluate the discrepancy between the true latent variables $\mathbf{Z}$ and their posterior estimates. This is measured using the root mean squared error (RMSE):
+\[
+\mathrm{RMSE}_{\mathbf{Z}} 
+= \sqrt{\frac{1}{n} \sum_{i=1}^{n} \|\mathbf{Z}_i - \hat{\mathbf{Z}}_i\|^2 }.
+\]
+
+This metric is particularly important for comparing surrogate models in the input-to-latent layer, since errors in latent estimation propagate directly to downstream prediction tasks.
+
+\subsection{Output Prediction Accuracy}
+
+% [한글 주석]
+% 최종 output W 예측 성능 평가
+% RMSE, MAE 중심, R^2는 보조 지표
+
+For output prediction, we consider both root mean squared error (RMSE) and mean absolute error (MAE):
+\[
+\mathrm{RMSE}_W 
+= \sqrt{\frac{1}{n} \sum_{i=1}^{n} (W_i - \hat{W}_i)^2}, 
+\qquad
+\mathrm{MAE}_W 
+= \frac{1}{n} \sum_{i=1}^{n} |W_i - \hat{W}_i|.
+\]
+
+These metrics capture overall predictive accuracy and robustness to outliers. In addition, the coefficient of determination $R^2$ may be reported as a supplementary measure of explanatory power.
+
+\subsection{Uncertainty Quantification}
+
+% [한글 주석]
+% Bayesian 모델의 핵심: uncertainty 평가
+% coverage + interval width를 함께 해석해야 calibration 판단 가능
+
+To evaluate uncertainty quantification, we examine posterior credible intervals for the predictive distribution of $W$. Two complementary metrics are used: coverage probability and average interval width.
+
+Coverage probability is defined as
+\[
+\mathrm{Coverage} = \frac{1}{n} \sum_{i=1}^{n} \mathbb{I}\!\left( W_i \in [\hat{W}_i^{\text{lower}}, \hat{W}_i^{\text{upper}}] \right),
+\]
+which measures how often the true values fall within the predictive intervals.
+
+The average interval width is given by
+\[
+\mathrm{Width} = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{W}_i^{\text{upper}} - \hat{W}_i^{\text{lower}} \right),
+\]
+which reflects the sharpness of the predictive uncertainty.
+
+These two metrics are interpreted jointly: well-calibrated uncertainty should achieve appropriate coverage without producing excessively wide intervals.
+
+\subsection{Distributional Calibration}
+
+% [한글 주석]
+% predictive distribution 전체의 적합도 평가
+% KL + Kolmogorov 사용 (지도교수 방향 반영)
+
+To assess the agreement between predictive distributions and observed outcomes, we consider distributional metrics. In particular, we use Kullback--Leibler (KL) divergence and Kolmogorov distance.
+
+KL divergence is defined as
+\[
+\mathrm{KL}(p \,\|\, q) = \int p(w) \log \frac{p(w)}{q(w)} \, dw,
+\]
+where $p$ denotes the empirical distribution and $q$ denotes the predictive distribution. This metric captures discrepancies in distributional shape and relative entropy.
+
+Kolmogorov distance is defined as
+\[
+D_{\mathrm{KS}} = \sup_{w} \left| F_{\text{emp}}(w) - F_{\text{pred}}(w) \right|,
+\]
+where $F_{\text{emp}}$ and $F_{\text{pred}}$ denote the empirical and predictive cumulative distribution functions, respectively. This metric measures the maximum deviation between distributions and provides a worst-case calibration criterion.
+
+Together, these metrics provide complementary assessments of distributional accuracy, capturing both global differences and maximum discrepancies.
+
+% [한글 주석]
+% 최종적으로 사용하는 metric 정리
+% reviewer가 빠르게 이해할 수 있도록 명확히 정리
+
+In summary, the proposed framework is evaluated using a combination of metrics that reflect different aspects of performance. Latent RMSE measures the accuracy of latent reconstruction, while RMSE and MAE quantify predictive performance for the output. Coverage probability and interval width assess the calibration and sharpness of predictive uncertainty. Finally, KL divergence and Kolmogorov distance evaluate distributional agreement between predictive and observed outcomes. This multi-dimensional evaluation ensures that both accuracy and uncertainty are rigorously assessed across different prediction scenarios.

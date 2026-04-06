@@ -1,0 +1,101 @@
+\section{Evaluation Metrics}
+\label{sec:evaluation_metrics}
+
+% [한글 주석]
+% 이 섹션은 모델 성능 평가 기준을 정의하는 부분이다.
+% 핵심은 "point accuracy + uncertainty quality"를 동시에 평가하는 것이다.
+
+To evaluate the performance of the proposed framework, we consider a set of metrics that assess both point prediction accuracy and uncertainty calibration. 
+Because the model produces full predictive distributions rather than single point estimates, evaluation must account for both aspects.
+
+\subsection{Point Prediction Accuracy}
+
+% [한글 주석]
+% posterior mean 기반 RMSE
+
+We evaluate point prediction accuracy using the root mean squared error (RMSE):
+\[
+\text{RMSE} 
+= \sqrt{ \frac{1}{n_{\text{test}}} \sum_{i=1}^{n_{\text{test}}} \left( \hat{W}_i - W_i \right)^2 },
+\]
+where $\hat{W}_i = \mathbb{E}[W_i \mid \text{data}]$ denotes the posterior predictive mean. 
+This metric measures the average deviation between predicted and observed outputs.
+
+\subsection{Log Predictive Density}
+
+% [한글 주석]
+% predictive distribution quality 평가
+
+To evaluate the quality of predictive distributions, we consider the log predictive density (LPD):
+\[
+\text{LPD} 
+= \frac{1}{n_{\text{test}}} \sum_{i=1}^{n_{\text{test}}} 
+\log p(W_i \mid \text{data}),
+\]
+where $p(W_i \mid \text{data})$ denotes the posterior predictive density evaluated at the observed value. 
+This metric penalizes overconfident or poorly calibrated predictions while rewarding accurate probabilistic forecasts.
+
+\subsection{Continuous Ranked Probability Score}
+
+% [한글 주석]
+% distribution 전체를 평가하는 metric
+
+We further assess predictive performance using the continuous ranked probability score (CRPS):
+\[
+\text{CRPS}(F, W) = \int_{-\infty}^{\infty} \left( F(t) - \mathbf{1}\{W \leq t\} \right)^2 dt,
+\]
+where $F$ is the predictive cumulative distribution function. 
+CRPS measures the discrepancy between the predictive distribution and the observed outcome, combining both calibration and sharpness.
+
+\subsection{Distributional Distance Measures}
+
+% [한글 주석]
+% 분포 자체의 차이를 측정
+% KL, KS, L2를 서술형으로 설명
+
+To directly compare predictive distributions with observed outcomes, we additionally consider distributional distance measures. 
+The Kullback--Leibler divergence evaluates how much information is lost when the predictive distribution is used to approximate the empirical distribution. 
+The Kolmogorov--Smirnov distance measures the maximum deviation between the predictive and empirical cumulative distribution functions. 
+The $L_2$ distance quantifies the integrated squared difference between distributions. 
+These metrics are particularly useful in assessing calibration and distributional alignment in uncertainty-aware models.
+
+\subsection{Summary of Metrics}
+
+% [한글 주석]
+% metric을 한눈에 정리하는 표
+% reviewer readability 개선
+
+For clarity, Table~\ref{tab:evaluation_metrics} summarizes the evaluation metrics used in this study, along with their roles and interpretations.
+
+\begin{table}[h]
+\centering
+\caption{Summary of Evaluation Metrics}
+\label{tab:evaluation_metrics}
+\begin{tabular}{lll}
+\hline
+Metric & Type & Interpretation \\
+\hline
+RMSE & Point accuracy & Measures deviation of posterior mean from observed values \\
+LPD & Probabilistic & Evaluates likelihood of observed data under predictive distribution \\
+CRPS & Probabilistic & Measures overall discrepancy between predictive CDF and observations \\
+KL divergence & Distributional & Quantifies information loss between predicted and empirical distributions \\
+KS distance & Distributional & Captures maximum deviation between cumulative distributions \\
+$L_2$ distance & Distributional & Measures integrated squared difference between distributions \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+
+% [한글 주석]
+% metric들을 왜 같이 쓰는지 정리하는 핵심 문단
+
+The combination of these metrics provides a comprehensive evaluation of model performance. 
+RMSE captures point prediction accuracy, while LPD and CRPS assess the quality of predictive distributions. 
+Distributional distance measures further quantify alignment between predicted and observed distributions. 
+Together, these criteria allow us to evaluate not only predictive accuracy but also the reliability of uncertainty quantification, which is central to the objectives of this dissertation.
+
+% [한글 주석]
+% 다음 챕터 연결
+
+The metrics defined in this section are used in Chapter~\ref{ch06_numerical_results} to compare the proposed framework with baseline models under various simulation settings.

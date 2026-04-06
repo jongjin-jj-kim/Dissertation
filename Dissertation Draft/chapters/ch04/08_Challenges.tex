@@ -1,0 +1,41 @@
+\section{Challenges}
+\label{sec:challenges}
+
+% [한글 주석]
+% 이 섹션은 제안된 프레임워크가 직면하는 주요 문제를 정리한다.
+% 단순한 한계 나열이 아니라,
+% 왜 이 문제가 어려운지 → 왜 우리의 방법이 필요한지 연결하는 것이 중요하다.
+
+While the proposed Bayesian latent-variable framework provides a principled approach to integrating multi-fidelity observations and uncertainty quantification, it also introduces several technical and methodological challenges. These challenges arise from the intrinsic complexity of latent-variable modeling, the imbalance of multi-fidelity data, and the computational demands of hierarchical Bayesian inference.
+
+\subsection{Identifiability of Latent Structures}
+
+A central difficulty in latent-variable modeling is the issue of identifiability. Since the latent variables $\mathbf{Z}$ are not directly observed, multiple parameterizations of the mappings $f: \mathbf{X} \to \mathbf{Z}$ and $g: \mathbf{Z} \to W$ may produce equivalent likelihoods. This lack of uniqueness complicates both inference and interpretation, as different representations of the latent structure can explain the observed data equally well.
+
+In continuous latent models, this problem often manifests as rotational and scaling ambiguities, where latent dimensions can be transformed without altering model fit. In discrete or mixture-based settings, label switching may occur, leading to equivalent solutions under permutations of latent class labels. In the context of multi-fidelity observations, an additional challenge arises in disentangling intrinsic variability in the latent state from fidelity-specific measurement noise. Without appropriate constraints, it becomes difficult to separate true latent dynamics from observational artifacts.
+
+Addressing these issues requires careful model specification, the use of informative or structured priors, and constraints that reduce equivalence classes of admissible solutions.
+
+\subsection{Data Limitations Across Fidelity Levels}
+
+Another major challenge stems from the imbalance of data availability across fidelity levels. In many practical settings, low-fidelity observations are abundant but noisy, while high-fidelity measurements are accurate but limited due to cost or resource constraints. Intermediate fidelity data may also be unevenly distributed or entirely absent.
+
+This imbalance introduces a fundamental trade-off between statistical efficiency and reliability of inference. Low-fidelity data provide broad coverage and help capture general trends, but may introduce bias due to noise. High-fidelity data, although more precise, are often too scarce to support stable estimation on their own. Effective integration therefore requires hierarchical modeling strategies that allow information to be shared across fidelity levels, enabling low-fidelity data to inform global structure while high-fidelity data calibrate local accuracy.
+
+\subsection{Computational Complexity}
+
+Bayesian inference in hierarchical surrogate models is computationally demanding, particularly in high-dimensional settings. The joint posterior typically involves latent variables $\mathbf{Z}$, surrogate parameters such as $(\boldsymbol{\beta}, \boldsymbol{\gamma})$, and fidelity-specific variances $(\sigma^2_\theta)$, all of which must be estimated simultaneously.
+
+The complexity is further increased when flexible surrogate models such as Gaussian Process Regression are employed, as these methods often scale cubically with the size of the training data. In addition, hybrid inference algorithms that combine Gibbs sampling with Metropolis--Hastings updates introduce challenges in ensuring convergence and computational stability, especially when latent variables are strongly coupled across layers.
+
+These bottlenecks motivate the use of scalable surrogate representations, approximation techniques, and hybrid inference strategies that balance computational efficiency with statistical accuracy.
+
+\subsection{Trade-Off Between Interpretability and Flexibility}
+
+A further challenge lies in balancing interpretability and flexibility in surrogate modeling. Highly flexible models, such as Gaussian processes or spline-based approaches, are capable of capturing complex nonlinear relationships but often sacrifice interpretability. In contrast, structured models such as polynomial expansions offer greater interpretability but may fail to represent intricate latent dynamics.
+
+Achieving an appropriate balance between these competing objectives is essential, particularly in applications where both predictive performance and interpretability are important.
+
+Taken together, these challenges define the conditions under which a valid statistical framework must operate. Identifiability issues, data imbalance across fidelity levels, computational constraints, and the trade-off between interpretability and flexibility are not merely technical obstacles, but fundamental characteristics of the problem domain.
+
+The proposed framework is designed explicitly to address these challenges through structured surrogate modeling, multi-fidelity integration, and hybrid Bayesian inference. These considerations motivate the methodological developments presented in the subsequent chapters.

@@ -1,0 +1,26 @@
+\section{Latent Variable Models for Partially Observed Systems}
+
+% [한글 주석 1: 섹션 역할]
+% 이 섹션은 "보이지 않는 상태를 추론하는 방법들"을 정리한다.
+% Classical은 아주 간단히만, 현대적 방법(당신 연구와 가까운 것들)에 초점.
+Latent variable models address the core statistical challenge of inferring unobservable system states from indirect measurements. While classical approaches established foundational principles, modern methods better accommodate the high dimensional, multi fidelity settings characteristic of Digital Twin applications.
+
+% [한글 주석 2: Classical 방법들 (간략 정리)]
+% Factor analysis, state space model을 아주 짧게만 언급.
+% "이런 기본 방법들은 저차원에서는 좋지만, 우리 문제에는 부족하다"
+Classical latent variable models, including factor analysis and structural equation modeling, decompose observed variability into common and unique factors \cite{bartholomew2011latent}. State space models extend this framework to time series through Kalman filtering, assuming linear Gaussian dynamics \cite{durbin2012time}. These methods excel in low dimensional settings but struggle with nonlinear input mappings and heterogeneous observation noise.
+
+% [한글 주석 3: 현대적 방법들 (당신 연구와 연결)]
+% GPLVM, VAE 등 당신의 "input → latent" 첫 번째 레이어와 비슷한 접근들
+% "비선형 매핑 + 확률적 구조"를 다루는 방법들 위주
+Contemporary latent variable modeling has evolved to handle complex input output relationships and measurement heterogeneity. Gaussian process latent variable models (GPLVM) embed nonlinear manifold learning within a probabilistic framework, enabling flexible input to latent mappings \cite{lawrence2004gaussian}. Deep generative models, including variational autoencoders, learn hierarchical representations but sacrifice interpretability for flexibility \cite{kingma2014auto}.
+
+% [한글 주석 4: Bayesian nonparametric + surrogate (당신 연구 핵심)]
+% 당신의 "PCE로 input→latent, 그 다음 surrogate" 접근과 비슷한 최신 방법들
+% Multi-fidelity를 다루는 구조적 접근들이 여기
+Bayesian nonparametric approaches offer scalable alternatives through Gaussian processes with structured kernels or hierarchical priors \cite{duvenaud2011additive}. Recent work combines latent variable inference with surrogate modeling objectives, treating latent states as intermediate representations between high dimensional inputs and sparse observations \cite{wang2020deep}. These methods naturally accommodate multi fidelity data through fidelity specific likelihoods while maintaining computational tractability.
+
+% [한글 주석 5: 한계 + 다음 섹션 연결]
+% "기존 방법들은 개별적으로는 좋지만, 통합된 two-layer 구조는 없다"
+% 당신의 프레임워크로 자연스럽게 연결
+Despite these advances, existing approaches typically address latent inference, surrogate modeling, and heterogeneous observation structures separately. As modern scientific systems increasingly combine high-dimensional inputs, indirect observations, and heterogeneous data sources, there is growing interest in statistical frameworks capable of integrating these elements within a coherent modeling structure.

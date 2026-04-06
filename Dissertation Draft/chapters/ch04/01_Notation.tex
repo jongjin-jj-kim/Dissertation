@@ -1,0 +1,234 @@
+\section{Mathematical Notation and Problem Structure}
+\label{sec:ch04_notation}
+
+% ---------------------------------------------------------
+% 이 section의 목적
+% ---------------------------------------------------------
+% 이 section에서는 dissertation 전체에서 사용할
+% 수학적 표기와 모델 구조를 정의한다.
+%
+% 먼저 notation rule을 정의하고,
+% 이후 모델 구조 (input, latent state, output, observation)를 설명한다.
+% 마지막으로 핵심 symbol을 table 형태로 정리한다.
+%
+% 본 논문은 static setting과 sequential setting을 모두 포함하므로
+% 기본적으로 time-free notation을 사용하고
+% 필요할 때만 time index t를 추가한다.
+% ---------------------------------------------------------
+
+This section introduces the notation and dataset structure used throughout the dissertation. 
+We first summarize the main symbols and conventions and then describe the structural components of the proposed modeling framework. 
+Because the framework can be used both in static settings and in sequential settings, time-free notation is used by default. 
+A time index \(t\) is introduced only when temporal evolution or repeated updating is explicitly considered.
+
+
+% =========================================================
+% NOTATION RULE
+% =========================================================
+
+\subsection{Notation Rule}
+\label{sec:notation_rules}
+
+% ---------------------------------------------------------
+% 표기 규칙 정의
+% scalar / vector / matrix
+% index
+% distribution notation
+% ---------------------------------------------------------
+
+Throughout this dissertation we adopt the following notational conventions.
+
+Scalars are denoted by italic lowercase letters (e.g., \(x, z, w\)), 
+vectors by bold lowercase letters (e.g., \(\mathbf{x}, \mathbf{z}\)), 
+and matrices by bold uppercase letters (e.g., \(\mathbf{X}, \mathbf{Z}\)).
+
+A vector variable such as \(\mathbf{x}\) represents a collection of scalar components
+
+\[
+\mathbf{x} = (x_1, x_2, \ldots, x_{d_x}),
+\]
+
+where \(d_x\) denotes the number of components.
+
+The notation \(\mathbb{R}^n\) denotes the \(n\)-dimensional Euclidean space.
+
+Indices distinguish observations and components. 
+The index \(i\) denotes a sample index and \(t\) denotes a time index when temporal observations are considered. 
+For example, \(\mathbf{x}(t)\) denotes the input vector observed at time \(t\).
+
+Distributional notation follows standard conventions:
+\(\mathcal{N}(\mu,\Sigma)\) for a Gaussian distribution,
+\(\mathrm{IG}(a,b)\) for an Inverse-Gamma distribution,
+\(\mathrm{Gamma}(a,b)\) for a Gamma distribution,
+and \(\mathrm{Unif}(a,b)\) for a Uniform distribution.
+
+Expectations and variances are denoted by \(\mathbb{E}[\cdot]\) and \(\mathrm{Var}(\cdot)\), 
+while conditional or posterior distributions are written as \(p(\cdot \mid \cdot)\).
+
+
+
+% =========================================================
+% MODEL STRUCTURE
+% =========================================================
+
+\subsection{Model Structure}
+
+% ---------------------------------------------------------
+% 시스템의 구조 정의
+% Input → Latent → Output
+% Latent → Sensor observation
+% ---------------------------------------------------------
+
+The proposed framework represents the system through a hierarchical structure connecting observable inputs, latent system states, system outputs, and sensor measurements.
+
+
+\textbf{System Inputs}
+
+Let
+
+\[
+\mathbf{x} \in \mathbb{R}^{d_x}
+\]
+
+denote the vector of observable input variables describing the operating conditions of the system. 
+These inputs are assumed to be directly measurable and available both during training and deployment.
+
+
+\textbf{Latent System State}
+
+The internal condition of the system is represented by a latent state vector
+
+\[
+\mathbf{z} \in \mathbb{R}^{d_z}.
+\]
+
+This latent state captures internal physical or operational quantities that govern system behavior but cannot be directly observed.
+
+
+\textbf{True System Response}
+
+The true system response is defined as
+
+\[
+w = g(\mathbf{z}),
+\]
+
+where \(g(\cdot)\) denotes a possibly nonlinear function mapping the latent system state to the system response.
+
+
+\textbf{Sensor Observations}
+
+In practice the latent state cannot be observed directly. 
+Instead sensors provide fidelity-dependent observations related to the latent state.
+
+Let
+
+\[
+\mathbf{z}_{\theta}
+\]
+
+denote the observation obtained from a sensor operating at fidelity level
+
+\[
+\theta \in \{L, M, H\}.
+\]
+
+The measurement process is modeled as
+
+\[
+\mathbf{z}_{\theta} = \mathbf{z} + \varepsilon_{\theta},
+\]
+
+where \(\varepsilon_{\theta}\) denotes sensor noise.
+
+
+\textbf{Hierarchical Structure}
+
+Combining these components, the system structure can be summarized as
+
+\[
+\mathbf{x} \rightarrow \mathbf{z} \rightarrow w,
+\qquad
+\mathbf{z} \rightarrow \mathbf{z}_{\theta}.
+\]
+
+This representation highlights that sensor measurements provide indirect observations of the latent system state, while the true system response is generated from that latent state.
+
+% =========================================================
+% SYMBOL TABLE
+% =========================================================
+
+% ---------------------------------------------------------
+% table은 설명 반복을 피하고
+% reference용으로만 사용
+% ---------------------------------------------------------
+
+Table~\ref{tab:core_symbols} summarizes the principal variables and functions appearing in the proposed modeling framework.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Core symbols used in the modeling framework}
+\label{tab:core_symbols}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Type} & \textbf{Meaning} \\
+\midrule
+\(\mathbf{x}\in\mathbb{R}^{d_x}\) & vector & Observable system inputs \\
+\(\mathbf{z}\in\mathbb{R}^{d_z}\) & vector & Latent system state (unobserved) \\
+\(w\in\mathbb{R}\) & scalar & True system response \\
+\(\mathbf{z}_{\theta}\in\mathbb{R}^{d_z}\) & vector & Sensor observation of the latent state at fidelity level \(\theta\) \\
+\(f:\mathbb{R}^{d_x}\to\mathbb{R}^{d_z}\) & function & True input-to-latent mapping \\
+\(g:\mathbb{R}^{d_z}\to\mathbb{R}\) & function & Latent-to-output mapping \\
+\(\varepsilon_{\theta}\) & noise & Measurement noise associated with fidelity level \(\theta\) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================
+% DYNAMIC EXTENSION
+% =========================================================
+
+% ---------------------------------------------------------
+% static notation을 먼저 정의하고
+% 이후 time index extension을 설명
+% ---------------------------------------------------------
+
+In sequential or dynamic settings the same variables are indexed by time. 
+For example, \(\mathbf{x}_t\) denotes the input at time \(t\), \(\mathbf{z}_t\) the latent system state at time \(t\), and \(w_t^{(\theta)}\) the corresponding sensor observation. 
+This convention allows the notation to be used consistently for both static prediction problems and time-evolving Digital Twin systems.
+
+\subsection{Surrogate Parameters and Priors}
+\label{subsec:surrogate_parameters_priors}
+
+% [한글 주석]
+% surrogate parameter는 tractable inference를 위해 도입된다.
+% beta는 1층 input->latent surrogate, gamma는 2층 latent->output surrogate를 의미한다.
+Table~\ref{tab:surrogate_parameters} lists the main surrogate parameters introduced for computational tractability. Polynomial Chaos Expansion (PCE) coefficients \(\boldsymbol{\beta}\) are used for the surrogate \(\hat f\), while polynomial regression coefficients \(\boldsymbol{\gamma}\) are used for the surrogate \(\hat g\). In the basic formulation, these coefficients are assigned weak or flat priors, and variance parameters are either point-estimated or regularized through conjugate priors such as the Inverse-Gamma distribution.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Surrogate parameters and associated priors}
+\label{tab:surrogate_parameters}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Type} & \textbf{Meaning / Prior} \\
+\midrule
+\(\boldsymbol{\beta}\) & coefficients & PCE coefficients for \(\hat f(\mathbf{x})=\sum_j \beta_j \psi_j(\mathbf{x})\); prior \(p(\boldsymbol{\beta})\propto 1\) \\
+\(\{\psi_j\}\) & basis & PCE basis functions (e.g., Hermite for Gaussian inputs, Legendre for Uniform inputs) \\
+\(\boldsymbol{\gamma}\) & coefficients & Polynomial coefficients for \(\hat g(\mathbf{z})=\gamma_0+\sum_j \gamma_j z_j+\sum_{j\le k}\gamma_{jk} z_j z_k\); prior \(p(\boldsymbol{\gamma})\propto 1\) \\
+\(\sigma_Z^2\) & variance & Latent-layer noise variance in the surrogate \(\hat f\) (estimated by EM or point estimation) \\
+\(\sigma_W^2\) & variance & Output-layer residual variance in the surrogate \(\hat g\) (estimated by EM or point estimation) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+\subsection{Monte Carlo Sampling}
+\label{subsec:monte_carlo_sampling}
+
+% [한글 주석]
+% Monte Carlo는 posterior predictive summary 계산을 위한 computational device이다.
+For uncertainty quantification, predictive distributions are approximated using Monte Carlo sampling. We denote by \(M\) the number of posterior or predictive draws used to estimate expectations, variances, prediction intervals, and coverage probabilities. In the static setting, these samples propagate uncertainty from latent-state estimation to output prediction. In the sequential setting, they may additionally reflect time-evolving posterior uncertainty induced by repeated updating across \(t\).

@@ -1,0 +1,176 @@
+\documentclass{UCF_ETD}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx, subcaption}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{hyperref}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{etoolbox}  % if not already included
+\usepackage{algorithm}
+%\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{tabularx, tabulary, longtable}
+\usepackage{algpseudocode}
+
+% Preamble
+\usepackage[labelfont=bf,labelsep=colon]{caption}
+\usepackage{tikz}
+\usepackage{pdflscape}
+\usepackage{caption}   % captionof 쓰려면 필요
+
+\usetikzlibrary{
+    positioning,
+    arrows,
+    arrows.meta,
+    shapes,
+    shapes.geometric,
+    calc,
+    backgrounds
+}
+
+
+\newcommand{\minihead}[1]{\vspace{0.4em}\noindent\textbf{#1}\;}
+
+% Remove "Chapter" text from \chapter
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{50\p@}%
+  {\parindent \z@
+   \normalfont\Huge\bfseries \thechapter\quad #1\par\nobreak
+   \vskip 40\p@
+  }}
+\renewcommand{\@chapapp}{}  % remove "Chapter"
+\patchcmd{\@makechapterhead}
+  {\thechapter}
+  {\thechapter}
+  {}{}
+\patchcmd{\@chapter}
+  {\addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}}
+  {\addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}~#1}}
+  {}{}
+  
+\makeatother
+
+%\setcounter{secnumdepth}{3}  % section, subsection, subsubsection까지 번호 출력
+
+\setcounter{secnumdepth}{3}  % section, subsection까지 번호 출력
+
+\usepackage{titlesec}
+
+\titleformat{\chapter}
+  {\bfseries\large\centering}  % style
+  {\MakeUppercase{\thechapter}} % CHAPTER 1
+  {1em}
+  {\MakeUppercase} % title text → ALL CAPS
+
+\titleformat{\section}       % Format \section{}
+  {\normalfont\normalsize\bfseries}  % Font style
+  {\thesection}              % Section number
+  {1em}                      % Space between number and title
+  {}                         % Title before-code
+
+% Subsection (e.g., 1.1 Simulation Setup)
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}
+  {1em}
+  {}
+
+% Subsubsection (e.g., 1.1.1 Metrics)
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection}
+  {1em}
+  {}
+
+\title{A BAYESIAN LATENT-VARIABLE FRAMEWORK FOR UNCERTAINTY QUANTIFICATION UNDER MULTI-FIDELITY OBSERVATIONS} %Must be typed in all caps.
+\author{JONGJIN KIM} % typed in all caps
+
+\prevdegreei{B.S. Korea Advanced Institute of Science and Technology, 2008}
+\prevdegreeii{M.S. Seoul National University, 2016}
+\prevdegreeiii{M.S. University of Central Florida, 2022}
+% commands available for 
+% \prevdegreei{ }
+% \prevdegreeii{ }
+% \prevdegreeiii{ }
+
+\thesisname{dissertation}
+% \thesisname prints out document type. Replace bracket text with dissertation for Ph.D students
+
+\degreename{Doctor of Philosophy, Big Data Analytics}
+% type out degree name here.
+
+\departmentsname{Statistics and Data Science}
+% replace with department name if applicable.  Otherwise, do not include.
+
+%\schoolname{Kenneth G. Dixon School of Accounting}
+% replace with school name if applicable.  Otherwise, do not include.
+
+\collegename{Science}
+% replace with college name
+
+\termname{Spring}
+% replace with semester
+
+\termyear{2026}
+% replace with year. Term year is also used to generate copyright year.
+
+\advisorname{Mengyu Xu}
+% replace with Major Professor if applicable.  Otherwise, do not include.
+
+
+\begin{document}
+
+\maketitle
+
+\clearpage
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+\input{chapters/ch00_abstract.tex}
+
+\input{chapters/ch00_2_acknowledgement.tex}
+
+\tableofcontents
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+\listoftables
+\cleardoublepage
+\pagenumbering{arabic}
+
+\sloppy
+
+\input{chapters/ch01_intro.tex}
+
+\input{chapters/ch02_literature_review.tex}
+
+\input{chapters/ch03_Digital_Twins.tex}
+
+\input{chapters/ch04_problem_setup.tex}
+
+\input{chapters/ch05_methodology.tex}
+
+\input{chapters/ch06_numerical_results.tex}
+
+\input{chapters/ch07_conclusion.tex}
+
+\clearpage
+\phantomsection
+\renewcommand{\bibname}{LIST OF REFERENCES}
+\addcontentsline{toc}{chapter}{LIST OF REFERENCES}
+\bibliographystyle{plain}
+\bibliography{References/Reference_all}
+
+% \bibliographystyle{apalike}  % 또는 plainnat, ieeetr 등
+
+% \bibliography{References/uq_theory,References/bayesian_mcmc,References/surrogate_models,References/multi_fidelity,References/linear_models,References/intro}
+% \bibliography{References/Reference_all}
+
+\end{document}

@@ -1,0 +1,148 @@
+\section{Modeling Assumptions}
+\label{sec:assumptions}
+
+% ---------------------------------------------------------
+% 이 섹션의 목적:
+% Digital Twin을 통계적 모델로 정의하기 위한 기본 가정들을 정리한다.
+% 이후의 notation, model specification, inference는 모두 이 가정 위에서 전개된다.
+% 특히 입력 변수, latent state, sensor fidelity, observation mechanism,
+% noise structure, 그리고 deployment 환경을 명확히 정의한다.
+% ---------------------------------------------------------
+
+% ---------------------------------------------------------
+% Assumption 1
+% Observable input 정의
+% 시스템의 operating condition을 나타내는 변수
+% training과 deployment에서 모두 관측 가능
+% ---------------------------------------------------------
+
+\textbf{Assumption 1 (Observable Inputs) [A1]}
+
+Let $\mathbf{x} \in \mathbb{R}^{d_x}$ denote observable system inputs describing the operating conditions of the system. 
+These variables are assumed to be directly measurable and available both during model training and during deployment.
+
+\vspace{1em}
+
+% ---------------------------------------------------------
+% Assumption 2
+% Latent state 정의
+% 시스템의 실제 상태는 직접 관측되지 않는 latent variable로 표현
+% 입력 변수의 함수로 생성된다고 가정
+% ---------------------------------------------------------
+
+\textbf{Assumption 2 (Latent System State) [A2]}
+
+The true system condition is represented by a latent state vector 
+$\mathbf{z} \in \mathbb{R}^{d_z}$ which is not directly observable. 
+The latent state evolves as a deterministic or stochastic function of the system inputs.
+
+\vspace{1em}
+% ---------------------------------------------------------
+% Assumption 3
+% Sensor fidelity 정의
+% 서로 다른 정확도를 가지는 센서가 존재
+% L, M, H fidelity 구조
+% 현실 시스템에서 비용과 정확도의 trade-off를 반영
+% ---------------------------------------------------------
+
+\textbf{Assumption 3 (Sensor Fidelity Levels) [A3]}
+
+Observations are collected from sensors operating at different fidelity levels
+$\theta \in \{L, M, H\}$ corresponding to low-, medium-, and high-fidelity measurements.
+
+Higher fidelity sensors typically provide more accurate observations but may be associated with higher cost or limited availability.
+
+\vspace{1em}
+
+% ---------------------------------------------------------
+% Assumption 4
+% Observation mechanism
+% latent state → sensor observation
+% noise는 sensor fidelity에 따라 달라질 수 있음
+% ---------------------------------------------------------
+
+\textbf{Assumption 4 (Observation Mechanism) [A4]}
+
+Sensor observations are generated according to the observation model
+
+\[
+\mathbf{z}^{(\theta)} = \mathbf{z} + \varepsilon^{(\theta)},
+\]
+
+where $\varepsilon^{(\theta)}$ denotes sensor-specific measurement noise. The distribution of the measurement noise may depend on the fidelity level.
+
+\vspace{1em}
+
+% ---------------------------------------------------------
+% Assumption 5a
+% Static latent state
+% 각 sample의 latent state가 서로 독립
+% time evolution이 없는 baseline 모델
+% ---------------------------------------------------------
+
+\textbf{Assumption 5a (Static Latent State) [A5a]}
+
+Unless otherwise specified, the latent system states are assumed independent across samples. 
+That is, each latent state is generated independently from the inputs,
+
+\[
+\mathbf{z} = h(\mathbf{x}) + \eta,
+\]
+
+where $\eta$ represents latent process noise.
+
+\vspace{1em}
+
+% ---------------------------------------------------------
+% Assumption 5b
+% Dynamic latent state
+% latent state가 time에 따라 evolution
+% state-space 모델 확장
+% ---------------------------------------------------------
+
+\textbf{Assumption 5b (Dynamic Latent State) [A5b]}
+
+When time-indexed observations are available, the latent system state may evolve over time according to a dynamic process,
+
+\[
+\mathbf{z}_t = h(\mathbf{x}_t, \mathbf{z}_{t-1}) + \eta_t,
+\]
+
+where $\eta_t$ denotes latent process noise.
+
+\vspace{1em}
+
+% ---------------------------------------------------------
+% Assumption 6
+% training vs deployment sensor availability
+% training에서는 다양한 fidelity 센서를 사용할 수 있음
+% deployment에서는 제한된 센서만 사용될 수 있음
+% ---------------------------------------------------------
+
+\textbf{Assumption 6 (Training and Deployment Sensors) [A6]}
+
+During model training, observations may be collected from multiple sensor fidelity levels. 
+In deployment scenarios, however, the available sensor configuration may be restricted to a subset of these fidelity levels due to operational constraints, cost considerations, or sensor availability.
+
+\vspace{1em}
+
+% ---------------------------------------------------------
+% Assumption 7
+% decision objective
+% Digital Twin 모델의 목적 정의
+% latent state estimation + downstream decision making
+% ---------------------------------------------------------
+
+\textbf{Assumption 7 (Decision Objective) [A7]}
+
+The objective of the Digital Twin model is to infer the latent system state and support downstream decision-making tasks such as prediction, system monitoring, or control.
+
+\vspace{1em}
+
+% ---------------------------------------------------------
+% Assumption summary paragraph
+% assumption 구조를 정리해주는 문단
+% reviewer가 매우 좋아하는 부분
+% ---------------------------------------------------------
+
+Assumptions A1--A7 collectively define the statistical structure of the proposed modeling framework. Specifically, A1 and A2 describe the observable inputs and latent system state, A3 and A4 specify the multi-fidelity observation mechanism, and A5--A7 characterize the temporal structure, deployment constraints, and decision objectives associated with the system.

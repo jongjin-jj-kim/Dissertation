@@ -1,0 +1,23 @@
+\section{Multi-Fidelity Observations as a Statistical Condition}
+
+% [한글 주석 1: 섹션 역할]
+% "비용 대비 정확도 trade-off 때문에 같은 시스템을 여러 fidelity로 관측"
+% Multi-fidelity가 Digital Twin에서 왜 필수인지, 통계적 처리 방법들
+Multi-fidelity observations arise naturally in scientific and engineering settings where measurements of varying accuracy and cost are available. High-fidelity observations provide precise information but are expensive or scarce, whereas low-fidelity measurements are abundant but less reliable. Statistical methods for multi-fidelity integration leverage correlation across fidelity levels to improve prediction accuracy and uncertainty quantification beyond single-fidelity baselines.
+
+% [한글 주석 2: Classical multi-fidelity 방법들]
+% Kennedy & O'Hagan의 co-kriging이 표준, 간단히 정리
+Kennedy and O'Hagan (2001) introduced a widely used framework for multi-fidelity modeling through Gaussian process co-kriging \cite{kennedy2001bayesian}. Their autoregressive formulation models high-fidelity outputs as a scaled version of low-fidelity responses plus a discrepancy process, allowing uncertainty to propagate across fidelity levels.
+
+% [한글 주석 3: 확장된 multi-fidelity 방법들]
+% 계층적 GP, additive 구조 등 현대적 접근들
+Hierarchical Gaussian processes extend co-kriging to multiple fidelity levels through shared latent processes across fidelities \cite{ghosh2018multi, perdikaris2017nonlinear}. Additive Gaussian process models decompose fidelity effects into separate components, improving interpretability \cite{peruzzi2017bayesian}. Recent approaches incorporate domain knowledge through structured covariance functions or physics-informed constraints, improving predictive performance and interpretability.
+
+% [한글 주석 4: 한계 - latent 구조 부재]
+% "fidelity 간 correlation만 보고 latent state 자체는 안 다룸"
+Despite these advances, most multi-fidelity models treat observations from different fidelities as noisy measurements of the same underlying function. Latent system states that generate discrepancies across fidelities remain implicit, limiting interpretability and structured calibration.
+
+% [한글 주석 5: 한계 + 다음 섹션 연결]
+% "fidelity-specific noise를 latent state 관점에서 봐야"
+% 05 Calibration으로 연결
+Current multi-fidelity approaches focus primarily on predictive accuracy and data fusion but rarely support explicit state tracking or sequential updating mechanisms. The following section reviews calibration and updating techniques designed to align statistical models with evolving observations while maintaining coherent uncertainty quantification.

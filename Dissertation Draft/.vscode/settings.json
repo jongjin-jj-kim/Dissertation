@@ -1,0 +1,35 @@
+{
+    "latex-workshop.latex.clean.enabled": true,
+    "latex-workshop.latex.clean.fileTypes": [
+      "*.aux",
+      "*.log",
+      "*.out",
+      "*.fls",
+      "*.fdb_latexmk",
+      "*.synctex.gz",
+      "*.toc",
+//      "*.bbl",
+      "*.blg"
+    ],
+    "latex-workshop.latex.autoClean.run": "onBuilt",
+    "latex-workshop.latex.recipes": [
+        {
+        "name": "latexmk (pdf + bibtex)",
+        "tools": ["latexmk"]
+        }
+    ],
+    "latex-workshop.latex.tools": [
+        {
+          "name": "latexmk",
+          "command": "latexmk",
+          "args": [
+            "-synctex=1",
+            "-interaction=nonstopmode",
+            "-file-line-error",
+            "-pdf",
+            "%DOC%"
+          ]
+        }
+      ]
+  }
+  

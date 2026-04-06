@@ -1,0 +1,138 @@
+% chapters/ch05/05_Predict_Layer2.tex
+\section{Predictive Inference in Layer 2}
+\label{sec:predict_layer2}
+
+% [한글 주석]
+% Layer 2 prediction은 최종 output W*를 예측하는 단계이다.
+% 핵심은 Stage 1에서 얻은 Z* (distribution)를 기반으로,
+% gamma와 sigma^2의 posterior uncertainty까지 모두 반영하는 것이다.
+
+After estimating the latent-to-output mapping in Stage~2, we perform predictive inference for new data points. 
+The goal is to obtain the posterior predictive distribution of the output $W^*$ given the latent representation $\mathbf{Z}^*$, 
+while fully propagating uncertainty from both the regression coefficients $\boldsymbol{\gamma}$ and the noise variance $\sigma_W^2$. 
+This step completes the hierarchical prediction pipeline by linking latent inference to observable outputs.
+
+\subsection{Posterior Predictive Distribution}
+
+% [한글 주석]
+% 기본 regression 구조
+% Z -> W mapping을 기반으로 predictive distribution 정의
+
+Given the regression model
+\[
+W = \Phi(\mathbf{Z}) \boldsymbol{\gamma} + \epsilon, 
+\qquad 
+\epsilon \sim \mathcal{N}(0, \sigma_W^2),
+\]
+the predictive distribution for a new latent input $\mathbf{Z}^*$ is
+\[
+W^* \mid \mathbf{Z}^*, \boldsymbol{\gamma}, \sigma_W^2 
+\sim 
+\mathcal{N}\!\left( \Phi^* \boldsymbol{\gamma},\ \sigma_W^2 \right),
+\]
+where $\Phi^*$ denotes the polynomial basis vector evaluated at $\mathbf{Z}^*$.
+
+\subsection{Posterior Averaging via Monte Carlo Sampling}
+
+% [한글 주석]
+% gamma와 sigma^2는 random variable이므로 integration 필요
+% 실제로는 Gibbs sampling 결과를 이용해서 Monte Carlo로 근사
+
+Because the parameters $\boldsymbol{\gamma}$ and $\sigma_W^2$ are uncertain, the predictive distribution must be obtained by marginalizing over their posterior distribution:
+\[
+p(W^* \mid \mathbf{Z}^*, \mathcal{D}) 
+= \int p(W^* \mid \mathbf{Z}^*, \boldsymbol{\gamma}, \sigma_W^2)\,
+p(\boldsymbol{\gamma}, \sigma_W^2 \mid \mathcal{D}) \, d\boldsymbol{\gamma}\, d\sigma_W^2.
+\]
+
+In practice, this integral is approximated using Monte Carlo averaging over posterior samples obtained from the Gibbs sampler:
+\[
+p(W^* \mid \mathbf{Z}^*, \mathcal{D}) 
+\approx \frac{1}{M} \sum_{m=1}^M 
+\mathcal{N}\!\big( \Phi^* \boldsymbol{\gamma}^{(m)},\ \sigma_W^{2(m)} \big),
+\]
+where $\{ \boldsymbol{\gamma}^{(m)}, \sigma_W^{2(m)} \}_{m=1}^M$ are posterior draws.
+
+\subsection{Uncertainty Quantification}
+
+% [한글 주석]
+% predictive mean + variance decomposition
+% parameter uncertainty + noise 둘 다 반영됨
+
+From the posterior samples, predictive summaries can be constructed. 
+The predictive mean is obtained by averaging the regression outputs across posterior draws:
+\[
+\hat{\mu}_{W^*} 
+= \frac{1}{M} \sum_{m=1}^M \Phi^* \boldsymbol{\gamma}^{(m)}.
+\]
+
+The predictive variance reflects both parameter uncertainty and observation noise:
+\[
+\hat{\sigma}^2_{W^*} 
+= \frac{1}{M} \sum_{m=1}^M 
+\left[ \sigma_W^{2(m)} + \left( \Phi^* \boldsymbol{\gamma}^{(m)} - \hat{\mu}_{W^*} \right)^2 \right].
+\]
+
+Credible intervals can be obtained directly from empirical quantiles of the posterior predictive samples. 
+This formulation ensures that uncertainty from both model parameters and stochastic noise is fully incorporated into the prediction.
+
+\subsection{Propagation of Latent Uncertainty}
+
+% [한글 주석]
+% 이 부분이 매우 중요
+% Z* 자체도 distribution이라는 점을 명확히 강조
+
+In the full framework, the latent input $\mathbf{Z}^*$ is not a fixed quantity but follows a predictive distribution obtained from Layer~1. 
+To account for this additional source of uncertainty, the predictive distribution of $W^*$ is obtained by integrating over both latent and parameter uncertainty:
+\[
+p(W^* \mid \mathbf{x}^*, \mathcal{D})
+= \int p(W^* \mid \mathbf{Z}^*, \boldsymbol{\gamma}, \sigma_W^2)\,
+p(\mathbf{Z}^* \mid \mathbf{x}^*, \mathcal{D})\,
+p(\boldsymbol{\gamma}, \sigma_W^2 \mid \mathcal{D})
+\, d\mathbf{Z}^*\, d\boldsymbol{\gamma}\, d\sigma_W^2.
+\]
+
+In practice, this is implemented by first sampling $\mathbf{Z}^{*(m)}$ from the Layer~1 predictive distribution and then propagating each sample through the output model. 
+This nested sampling scheme ensures coherent uncertainty propagation across both layers.
+
+\subsection{Algorithmic Summary}
+
+% [한글 주석]
+% Layer 2 prediction algorithm
+% Z sampling까지 포함해서 full pipeline으로 정리
+
+The full predictive procedure is summarized in Algorithm~\ref{alg:predict_layer2}.
+
+\begin{algorithm}[t]
+\caption{Posterior Predictive Inference for Output Layer}
+\label{alg:predict_layer2}
+\begin{algorithmic}[1]
+
+\Require Posterior samples $\{ \boldsymbol{\gamma}^{(m)}, \sigma_W^{2(m)} \}_{m=1}^M$, predictive distribution of $\mathbf{Z}^*$
+
+\Ensure Predictive samples $\{ W^{*(m)} \}$ and posterior summaries
+
+\For{$m = 1, \dots, M$}
+    \State Sample latent input $\mathbf{Z}^{*(m)}$ from Layer~1 predictive distribution
+    \State Construct basis vector $\Phi^{*(m)}$ from $\mathbf{Z}^{*(m)}$
+    \State Sample
+    \[
+    W^{*(m)} \sim \mathcal{N}\big(\Phi^{*(m)} \boldsymbol{\gamma}^{(m)},\ \sigma_W^{2(m)}\big)
+    \]
+\EndFor
+
+\State Compute predictive mean, variance, and credible intervals from $\{ W^{*(m)} \}$
+
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Role in the Overall Framework}
+
+% [한글 주석]
+% Chapter 5 전체를 마무리하는 문단
+% forward prediction + calibration 두 가지 역할 강조
+
+The predictive distribution obtained in Layer~2 completes the hierarchical Bayesian framework. 
+It enables forward prediction by propagating uncertainty from inputs through latent variables to outputs, 
+and it supports model calibration by allowing direct comparison between predicted distributions and observed outcomes. 
+Through this process, the framework achieves coherent and uncertainty-aware prediction across multiple levels of abstraction.

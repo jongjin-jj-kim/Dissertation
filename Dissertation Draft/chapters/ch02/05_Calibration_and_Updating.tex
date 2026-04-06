@@ -1,0 +1,18 @@
+\section{Statistical Calibration and Sequential Updating}
+
+% [한글 주석 1: 섹션 역할]
+% "Digital Twin의 핵심: 새로운 데이터가 들어올 때마다 계속 업데이트"
+% 실시간 state estimation을 위한 calibration 방법들
+Statistical models for complex systems often require continuous adaptation to incoming data streams through calibration and sequential updating. These mechanisms enable state estimation, prediction refinement, and uncertainty quantification as new observations become available.
+
+% [한글 주석 2: Classical calibration 방법들]
+% Bayesian calibration의 기본 (Kennedy & O'Hagan 확장)
+Bayesian calibration formalizes simulator tuning as posterior inference over calibration parameters while accounting for model discrepancy between simulations and reality \cite{kennedy2001bayesian}. This framework balances data fit with prior knowledge about physical systems. Sequential Monte Carlo (SMC) methods, including particle filters, track evolving posterior distributions over time through sequential importance sampling and resampling \cite{doucet2001sequential}.
+
+% [한글 주석 3: Modern sequential methods]
+% Online learning, streaming Bayesian update 등
+Online Bayesian updating extends MCMC to streaming data through mini-batch approximations and stochastic gradient methods \cite{welling2011bayesian, broderick2013streaming}. Sequential Gaussian processes support real-time emulation updates while deep kernel learning accelerates adaptation to concept drift \cite{wilson2020efficient, bui2017streaming}.
+
+% [한글 주석 4: 한계 - 통합 구조 부재]
+% "각 방법들은 개별적으로는 좋지만, latent + multi-fidelity + surrogate를 한 번에 다루진 못함"
+Existing calibration and updating methods are typically designed for specific modeling contexts and rarely integrate latent state inference, multi-fidelity data fusion, and computationally efficient surrogate modeling within a single framework. The absence of integrated approaches highlights the need for statistical frameworks capable of jointly modeling latent system states, heterogeneous observations, and computationally efficient surrogates. The following summary synthesizes limitations across the reviewed literature and outlines the key gaps motivating the proposed modeling framework.

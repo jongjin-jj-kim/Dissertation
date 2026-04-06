@@ -1,0 +1,176 @@
+% chapters/ch05/02_Stage1_FitLayer.tex
+\section{Stage 1: Fit Latent Layer}
+\label{sec:stage1_fit_latent}
+
+% [한글 주석]
+% Layer 1은 X -> Z mapping을 추정하는 단계이다.
+% 중요한 점은 Z는 직접 관측되지 않고,
+% 대신 각 fidelity에서 Z^(theta) 형태로 noisy하게 관측된다는 구조이다.
+% 따라서 이 단계는 "latent reconstruction + surrogate fitting"을 동시에 수행하는 과정이다.
+
+The first stage of the methodology focuses on estimating the mapping from observable inputs $\mathbf{X}$ to latent variables $\mathbf{Z}$. Because the latent variables are not directly observed, inference relies on multi-fidelity measurements $\{ \mathbf{Z}^{(\theta)} \}_{\theta \in \{L,M,H\}}$, which are noisy observations of the same underlying latent structure. The mapping is represented by a surrogate model $f: \mathbf{X} \mapsto \mathbf{Z}$, where the true function is unknown but approximated using Polynomial Chaos Expansion (PCE). The objective of this stage is to infer the surrogate coefficients $\boldsymbol{\beta}$ and reconstruct the latent states $\widehat{\mathbf{Z}}$, while accounting for fidelity-specific uncertainty.
+
+\subsection{Polynomial Chaos Expansion for Latent Mapping}
+
+% [한글 주석]
+% 여기서는 X -> Z를 PCE로 근사한다.
+% Z는 벡터이므로 각 component마다 basis expansion이 있다고 보면 된다.
+% 핵심은 Psi beta 형태의 선형 surrogate 구조이다.
+
+We approximate the latent mapping using a polynomial chaos expansion:
+\[
+\mathbf{Z} = f(\mathbf{X}) + \boldsymbol{\varepsilon}, 
+\qquad 
+f(\mathbf{X}) \approx \Psi \boldsymbol{\beta},
+\]
+where $\Psi \in \mathbb{R}^{n \times J_p}$ is the design matrix with entries $\Psi_{ij} = \psi_j(\mathbf{X}_i)$, $\{\psi_j(\cdot)\}$ are orthogonal polynomial basis functions determined by the input distribution, and $\boldsymbol{\beta}$ denotes the vector of unknown surrogate coefficients. The term $\boldsymbol{\varepsilon}$ captures approximation error in the surrogate representation.
+
+Since the latent variables are not directly observed, we model the fidelity-specific measurements as:
+\[
+\mathbf{Z}^{(\theta)} = \Psi \boldsymbol{\beta} + \boldsymbol{\varepsilon}^{(\theta)}, 
+\qquad 
+\boldsymbol{\varepsilon}^{(\theta)} \sim \mathcal{N}(0, \tau_\theta^{-1} \mathbf{I}),
+\]
+for each fidelity level $\theta \in \{L, M, H\}$. 
+This formulation reflects the assumption that all sensors observe the same latent structure but with different noise levels.
+
+\subsection{Prior Specification and Regularization}
+
+% [한글 주석]
+% beta에 prior를 주는 이유:
+% (1) overfitting 방지
+% (2) high-dimensional basis에서 안정성 확보
+% (3) classical regularization (ridge/lasso)와의 연결
+
+To stabilize estimation and control model complexity, we impose shrinkage priors on the surrogate coefficients $\boldsymbol{\beta}$. 
+Specifically, we consider either Gaussian or Laplace priors:
+\[
+\beta_j \sim 
+\begin{cases}
+\mathcal{N}(0, \sigma_\beta^2), & \text{Gaussian prior (ridge-type regularization)}, \\[4pt]
+\text{Laplace}(0, b), & \text{Laplace prior (lasso-type regularization)}.
+\end{cases}
+\]
+
+The Gaussian prior penalizes large coefficients uniformly and leads to $L_2$-type shrinkage, while the Laplace prior promotes sparsity by shrinking many coefficients toward zero. These priors provide a Bayesian interpretation of classical regularization methods and are particularly useful when the number of basis functions is large.
+
+\subsection{Posterior Distribution of Surrogate Coefficients}
+
+% [한글 주석]
+% Gaussian prior + Gaussian likelihood → conjugacy 성립
+% 그래서 closed-form posterior 가능
+% 이게 Layer 1을 computationally efficient하게 만드는 핵심 포인트
+
+Under a Gaussian prior and Gaussian likelihood, the posterior distribution of $\boldsymbol{\beta}$ admits a closed-form expression:
+\[
+\boldsymbol{\beta} \mid \{\mathbf{Z}^{(\theta)}\}, \Psi, \{\tau_\theta\}
+\sim 
+\mathcal{N}(\mu_\beta, \Sigma_\beta),
+\]
+where
+\[
+\mu_\beta = \left( \Psi^\top \mathbf{W}_\tau \Psi + \lambda I \right)^{-1} 
+\Psi^\top \mathbf{W}_\tau \mathbf{Z}, 
+\qquad
+\Sigma_\beta = \left( \Psi^\top \mathbf{W}_\tau \Psi + \lambda I \right)^{-1}.
+\]
+
+Here, $\mathbf{W}_\tau$ denotes a weighting matrix reflecting fidelity-specific precisions $\{\tau_\theta\}$, and $\mathbf{Z}$ represents the stacked observations across all fidelity levels. This formulation ensures that higher-fidelity observations contribute more strongly to the posterior estimation.
+
+For Laplace priors, the posterior does not admit a closed-form expression. In this case, the coefficients can be estimated via maximum a posteriori (MAP) estimation, which corresponds to solving an $L_1$-regularized optimization problem.
+
+\subsection{Posterior Predictive Distribution of Latent Variables}
+
+% [한글 주석]
+% 새로운 input x*에 대해 latent Z*를 예측
+% mean + variance 형태 → uncertainty propagation의 핵심
+
+Given the posterior distribution of $\boldsymbol{\beta}$, the latent variable for a new input $\mathbf{x}^*$ follows the posterior predictive distribution:
+\[
+\mathbf{Z}^* \mid \mathbf{x}^*, \{\mathbf{Z}^{(\theta)}\}
+\sim 
+\mathcal{N}\!\left(
+\psi(\mathbf{x}^*)^\top \mu_\beta,\ 
+\psi(\mathbf{x}^*)^\top \Sigma_\beta \psi(\mathbf{x}^*) + \tau^{-1}
+\right).
+\]
+
+This expression provides both a point estimate (posterior mean) and an uncertainty measure (posterior variance), 
+ensuring that latent inference remains uncertainty-aware.
+
+\subsection{Multi-Fidelity Integration}
+
+% [한글 주석]
+% 여러 fidelity 데이터를 하나로 합치는 핵심 부분
+% tau_theta를 weight로 사용해서 자연스럽게 high-fidelity가 더 중요해짐
+
+The integration of multi-fidelity observations is achieved through a weighted likelihood formulation:
+\[
+\mathcal{L}(\boldsymbol{\beta}) 
+= \sum_{\theta \in \{L,M,H\}} \frac{\tau_\theta}{2} 
+\left\| \mathbf{Z}^{(\theta)} - \Psi \boldsymbol{\beta} \right\|^2 
++ \text{Regularization}(\boldsymbol{\beta}).
+\]
+
+This formulation ensures that observations from higher-fidelity sensors, which have larger precision $\tau_\theta$, 
+have greater influence on the estimation, while lower-fidelity observations still contribute useful information.
+
+\subsection{Outcome of Stage 1}
+
+% [한글 주석]
+% itemize 대신 문장으로 자연스럽게 정리
+% Layer 2로 연결하는 bridge 역할
+
+At the conclusion of this stage, the procedure yields the posterior distribution of the surrogate coefficients $\boldsymbol{\beta}$, 
+estimates of fidelity-specific noise precisions $\{\tau_\theta\}$, and reconstructed latent states $\widehat{\mathbf{Z}}$ together with their associated uncertainty. These quantities serve as the input for the second stage, where the latent-to-output relationship is modeled and inferred under a Bayesian framework.
+
+\begin{algorithm}[t]
+\caption{Stage 1: Latent Layer Estimation via PCE with Multi-Fidelity Observations}
+\label{alg:stage1_latent}
+\begin{algorithmic}[1]
+
+\Require Training inputs $\{\mathbf{X}_i\}_{i=1}^n$, multi-fidelity observations $\{\mathbf{Z}_i^{(\theta)}\}_{\theta \in \{L,M,H\}}$
+\Require Polynomial basis $\{\psi_j(\cdot)\}_{j=1}^{J_p}$, prior specification for $\boldsymbol{\beta}$
+
+\Ensure Posterior distribution of $\boldsymbol{\beta}$, latent estimates $\widehat{\mathbf{Z}}$, noise precisions $\{\tau_\theta\}$
+
+\State Construct design matrix $\Psi$ with entries $\Psi_{ij} = \psi_j(\mathbf{X}_i)$
+
+\State Initialize $\boldsymbol{\beta}^{(0)}$, $\{\tau_\theta^{(0)}\}$
+
+\Repeat
+
+    \State \textbf{(Update coefficients $\boldsymbol{\beta}$)}
+    \State Compute weighted least squares solution:
+    \[
+    \boldsymbol{\beta}^{(t+1)} 
+    = \left( \Psi^\top \mathbf{W}_\tau \Psi + \lambda I \right)^{-1}
+      \Psi^\top \mathbf{W}_\tau \mathbf{Z}
+    \]
+
+    \State \textbf{(Update noise precisions $\tau_\theta$)}
+    \For{each $\theta \in \{L,M,H\}$}
+        \State Compute residual:
+        \[
+        \mathbf{r}^{(\theta)} = \mathbf{Z}^{(\theta)} - \Psi \boldsymbol{\beta}^{(t+1)}
+        \]
+        \State Update precision:
+        \[
+        \tau_\theta^{(t+1)} = \frac{n}{\|\mathbf{r}^{(\theta)}\|^2}
+        \]
+    \EndFor
+
+\Until{convergence of $\boldsymbol{\beta}$}
+
+\State Compute latent estimates:
+\[
+\widehat{\mathbf{Z}} = \Psi \boldsymbol{\beta}
+\]
+
+\State Compute posterior covariance:
+\[
+\Sigma_\beta = \left( \Psi^\top \mathbf{W}_\tau \Psi + \lambda I \right)^{-1}
+\]
+
+\end{algorithmic}
+\end{algorithm}

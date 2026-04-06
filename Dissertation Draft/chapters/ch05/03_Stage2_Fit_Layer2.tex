@@ -1,0 +1,130 @@
+% chapters/ch05/03_Stage2_FitOutputLayer.tex
+\section{Stage 2: Fit Output Layer}
+\label{sec:stage2_fit_output}
+
+% [한글 주석]
+% Layer 2는 Z -> W mapping을 추정하는 단계이다.
+% Stage 1에서는 Z를 추정했지만, 여기서는 Z 자체도 uncertainty를 가진 latent로 다시 취급한다.
+% 즉, "Z를 고정된 값으로 쓰는 것이 아니라 posterior 안에서 업데이트한다"는 것이 핵심이다.
+
+The second stage of the methodology focuses on estimating the mapping from latent variables $\mathbf{Z}$ to the observable system output $W$. This mapping is denoted as $g: \mathbf{Z} \mapsto W$ and is implemented using a Bayesian regression framework defined on the latent space. In contrast to Stage~1, which admits closed-form updates due to conjugacy, the present stage requires sampling-based inference to fully characterize posterior uncertainty and to propagate latent uncertainty into the output predictions.
+
+\subsection{Polynomial Surrogate for Output Mapping}
+
+% [한글 주석]
+% Z -> W 관계를 polynomial regression으로 모델링한다.
+% 이때 중요한 것은 단순 linear가 아니라 interaction term까지 포함된 구조라는 점이다.
+
+We represent the output mapping using a polynomial regression model:
+\[
+W = g(\mathbf{Z}) + \epsilon_W, 
+\qquad 
+g(\mathbf{Z}) = \gamma_0 + \sum_{j=1}^{d_Z} \gamma_j Z_j + \sum_{j \leq k} \gamma_{jk} Z_j Z_k,
+\]
+where $\boldsymbol{\gamma}$ denotes the collection of regression coefficients and $\epsilon_W \sim \mathcal{N}(0, \sigma_W^2)$ is Gaussian noise.
+
+Let $\Phi \in \mathbb{R}^{n \times M}$ denote the design matrix constructed from polynomial basis functions of the latent variables. 
+Then the model can be written in vector form as
+\[
+\mathbf{W} = \Phi \boldsymbol{\gamma} + \boldsymbol{\epsilon}, 
+\qquad 
+\boldsymbol{\epsilon} \sim \mathcal{N}(0, \sigma_W^2 \mathbf{I}),
+\]
+where $\boldsymbol{\gamma} \in \mathbb{R}^M$ is the parameter vector.
+
+\subsection{Prior Specification for Output Parameters}
+
+% [한글 주석]
+% gamma에 Gaussian prior를 주는 이유:
+% (1) overfitting 방지
+% (2) Gibbs sampling에서 conjugacy 확보
+% sigma^2는 inverse-gamma로 설정
+
+We impose Gaussian shrinkage priors on the regression coefficients:
+\[
+\gamma_m \sim \mathcal{N}(0, \tau_\gamma^2), \qquad m = 1, \dots, M,
+\]
+which corresponds to ridge-type regularization. 
+
+The noise variance is assigned an inverse-gamma prior:
+\[
+\sigma_W^2 \sim \text{Inv-Gamma}(a_0, b_0).
+\]
+
+This conjugate prior structure enables efficient posterior sampling through closed-form conditional distributions.
+
+\subsection{Posterior Inference via Gibbs Sampling}
+
+% [한글 주석]
+% gamma와 sigma^2는 Gibbs sampling으로 업데이트 가능
+% 이게 Stage 2에서 "closed-form + sampling hybrid" 구조의 핵심이다.
+
+Posterior inference is carried out using a Gibbs sampling scheme that alternates between updating the regression coefficients and the noise variance. 
+Conditional on $\sigma_W^2$, the posterior distribution of $\boldsymbol{\gamma}$ is Gaussian:
+\[
+\boldsymbol{\gamma} \mid \mathbf{W}, \Phi, \sigma_W^2 
+\sim 
+\mathcal{N}(\mu_\gamma, \Sigma_\gamma),
+\]
+where
+\[
+\Sigma_\gamma = \left( \frac{1}{\sigma_W^2} \Phi^\top \Phi + \frac{1}{\tau_\gamma^2} \mathbf{I} \right)^{-1}, 
+\qquad 
+\mu_\gamma = \Sigma_\gamma \left( \frac{1}{\sigma_W^2} \Phi^\top \mathbf{W} \right).
+\]
+
+Conditional on $\boldsymbol{\gamma}$, the noise variance follows:
+\[
+\sigma_W^2 \mid \mathbf{W}, \Phi, \boldsymbol{\gamma} 
+\sim \text{Inv-Gamma}\left( a_0 + \frac{n}{2},\ b_0 + \frac{1}{2} \| \mathbf{W} - \Phi \boldsymbol{\gamma} \|^2 \right).
+\]
+
+\subsection{Latent State Refinement via Metropolis--within--Gibbs}
+
+% [한글 주석]
+% 이 부분이 논문의 핵심 contribution 중 하나
+% Stage 1에서는 Z를 point estimate로 썼지만,
+% 여기서는 Z를 다시 random variable로 취급해서 업데이트한다.
+% 즉, W 정보가 Z로 "역전파" 되는 구조이다.
+
+Although Stage~1 provides an initial estimate of the latent variables, treating $\widehat{\mathbf{Z}}$ as fixed would ignore uncertainty and lead to overconfident predictions. 
+To address this, we refine the latent variables within Stage~2 by treating $\mathbf{Z}$ as latent random variables and updating them jointly with the output model parameters.
+
+Because the conditional posterior distribution of $\mathbf{Z}$ is not available in closed form, we employ a Metropolis--within--Gibbs procedure. 
+At each iteration, a candidate value $\mathbf{Z}^\ast$ is proposed from a local Gaussian distribution centered at the current state. 
+The proposal is accepted with probability proportional to the ratio of posterior densities:
+\[
+r = \min \left( 1,\ 
+\frac{p(\mathbf{Z}^\ast \mid \mathbf{W}, \boldsymbol{\gamma}, \sigma_W^2)}{p(\mathbf{Z}^{(t)} \mid \mathbf{W}, \boldsymbol{\gamma}, \sigma_W^2)} \right).
+\]
+
+This step allows information from the observed output $W$ to propagate back to the latent representation, 
+thereby improving posterior calibration and ensuring consistency between the latent and output layers.
+
+\subsection{Posterior Predictive Distribution}
+
+% [한글 주석]
+% prediction 단계
+% posterior sample을 평균내서 predictive distribution 구성
+
+For a new input $\mathbf{x}^*$ with corresponding latent estimate $\widehat{\mathbf{Z}}^*$, 
+the predictive distribution of the output is given by
+\[
+\tilde{W}^* \mid \widehat{\mathbf{Z}}^*, \boldsymbol{\gamma}, \sigma_W^2 
+\sim 
+\mathcal{N}(\Phi^* \boldsymbol{\gamma}, \sigma_W^2),
+\]
+where $\Phi^*$ is the basis vector constructed from $\widehat{\mathbf{Z}}^*$. 
+By averaging over posterior samples of $(\boldsymbol{\gamma}, \sigma_W^2)$, 
+we obtain predictive means, credible intervals, and uncertainty measures.
+
+\subsection{Outcome of Stage 2}
+
+% [한글 주석]
+% bullet 없이 자연스럽게 정리
+% 전체 framework completion 강조
+
+At the conclusion of this stage, the procedure produces posterior samples of the regression coefficients $\boldsymbol{\gamma}$, 
+posterior samples of the noise variance $\sigma_W^2$, and refined latent variables $\mathbf{Z}$ that incorporate information from both inputs and outputs. In addition, the framework yields predictive distributions for the output $W$ with fully propagated uncertainty. 
+Together with Stage~1, this completes the two-layer Bayesian inference procedure for latent surrogate modeling under multi-fidelity observations.
+

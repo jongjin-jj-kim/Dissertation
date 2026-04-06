@@ -1,0 +1,101 @@
+\section{Likelihood and Posterior Formulation}
+\label{sec:likelihood_posterior}
+
+% [한글 주석]
+% 이 섹션은 전체 Bayesian 모델을 수식으로 완성하는 부분이다.
+% 지금까지 정의한 structure + prior를 결합해서
+% likelihood와 posterior를 명확히 표현한다.
+% 논문의 수학적 핵심이다.
+
+We now formalize the full probabilistic model by specifying the likelihood and posterior distribution. The model consists of three components: the latent generation process, the multi-fidelity observation model, and the output mapping.
+
+\subsection{Likelihood}
+
+% [한글 주석]
+% 데이터 생성 구조를 likelihood로 표현
+% hierarchical structure 강조
+
+The latent variables are generated from inputs through an unknown mapping:
+\[
+\mathbf{Z}_i = f(\mathbf{X}_i) + \varepsilon_{Z,i}, \qquad \varepsilon_{Z,i} \sim \mathcal{N}(0, \sigma_Z^2 \mathbf{I}).
+\]
+
+Observed latent measurements at fidelity level $\theta$ are given by:
+\[
+\mathbf{Z}_{i,\theta} = \mathbf{Z}_i + \boldsymbol{\epsilon}_{i,\theta}, \qquad \boldsymbol{\epsilon}_{i,\theta} \sim \mathcal{N}(0, \sigma_\theta^2 \mathbf{I}).
+\]
+
+The output is generated from latent variables:
+\[
+W_i = g(\mathbf{Z}_i) + \varepsilon_{W,i}, \qquad \varepsilon_{W,i} \sim \mathcal{N}(0, \sigma_W^2).
+\]
+
+Assuming independence across observations, the joint likelihood can be written as:
+\[
+p(W, Z_\theta, Z \mid X, \Theta)
+= \prod_{i=1}^n p(W_i \mid Z_i, \Theta_{out}) \, p(Z_{\theta,i} \mid Z_i, \Theta_{obs}) \, p(Z_i \mid X_i, \Theta_{sur}).
+\]  
+
+\subsection{Posterior Distribution}
+
+% [한글 주석]
+% prior와 likelihood를 결합해서 posterior 정의
+% 전체 inference target
+
+Let $\Theta = \{\Theta_{\text{sur}}, \Theta_{\text{obs}}, \Theta_{\text{out}}\}$ denote all model parameters. Given prior distributions $p(\Theta)$, the posterior distribution is given by:
+\[
+p(\Theta, \mathbf{Z} \mid \mathbf{X}, \mathbf{Z}_\theta, W)
+\propto
+p(\mathbf{Z}_\theta, W \mid \mathbf{X}, \mathbf{Z}, \Theta)\,
+p(\mathbf{Z} \mid \mathbf{X}, \Theta)\,
+p(\Theta).
+\]
+
+This posterior captures uncertainty in both latent variables and model parameters, and forms the basis for inference and prediction.
+
+
+\section{Inference and Posterior Computation}
+\label{sec:inference_posterior}
+
+% [한글 주석]
+% 이 섹션은 inference의 개념 + 실제 계산 방법을 하나로 통합한다.
+% 앞부분은 "왜 이런 구조인지", 뒷부분은 "어떻게 계산하는지"에 집중한다.
+
+The proposed Bayesian surrogate framework adopts a two-layer inference structure that reflects the hierarchical nature of the model. The first layer models the mapping from inputs to latent variables, while the second layer models the mapping from latent variables to outputs. Because these two layers differ in distributional assumptions and computational tractability, they require distinct estimation strategies.
+
+In the input-to-latent layer, the use of structured surrogate models such as Polynomial Chaos Expansion (PCE) enables theoretically tractable estimation. In particular, the orthogonality of the basis functions ensures that coefficient estimation admits closed-form expressions under ideal conditions, providing both computational efficiency and theoretical justification for identifiability.
+
+In contrast, the latent-to-output layer involves unknown latent distributions and nonlinear mappings, which break conjugacy and require a fully Bayesian treatment. As a result, inference in this layer relies on sampling-based methods, combining conjugate updates for regression parameters with Metropolis--Hastings updates for latent variables. This leads to a hybrid inference scheme that balances tractability and flexibility.
+
+\subsection{Layer 1: Input-to-Latent Estimation}
+
+The input-to-latent relationship is approximated using a surrogate expansion of the form
+\[
+\mathbf{Z} \approx \hat{f}(\mathbf{X}) = \sum_{j=1}^{J} \boldsymbol{\beta}_j \psi_j(\mathbf{X}),
+\]
+where $\{\psi_j(\mathbf{X})\}$ denotes a set of orthogonal basis functions. Under this representation, estimation of the surrogate coefficients reduces to a regression problem in the basis space.
+
+Due to the orthogonality of the basis functions, the coefficients admit closed-form expressions in the population setting:
+\[
+\beta_{\boldsymbol{\alpha}} = \frac{\mathbb{E}[ \mathbf{Z} \, \psi_{\boldsymbol{\alpha}}(\mathbf{X}) ]}{\mathbb{E}[ \psi_{\boldsymbol{\alpha}}^2(\mathbf{X}) ]}.
+\]
+In practice, given a finite dataset, the coefficients are estimated via least squares or regularized regression.
+
+When Gaussian priors are imposed on $\boldsymbol{\beta}$, the posterior remains Gaussian and can be updated analytically or through simple Gibbs steps. Under Laplace priors, estimation proceeds through conditionally Gaussian updates using scale-mixture representations. As a result, this layer avoids expensive iterative sampling for the mapping itself while still allowing uncertainty in the coefficients to be propagated when required.
+
+\subsection{Layer 2: Latent-to-Output Estimation}
+
+The latent-to-output mapping is represented by a surrogate expansion
+\[
+W \approx \hat{g}(\mathbf{Z}) = \gamma_0 + \sum_{j=1}^{d_Z} \gamma_j Z_j + \sum_{j \leq k} \gamma_{jk} Z_j Z_k + \cdots,
+\]
+with an additive noise term
+\[
+\varepsilon_W \sim \mathcal{N}(0, \sigma_W^2).
+\]
+
+Conditional on the latent variables, estimation of the coefficient vector $\boldsymbol{\gamma}$ reduces to a Bayesian regression problem. Under Gaussian priors, the posterior for $\boldsymbol{\gamma}$ is Gaussian with closed-form expressions for its mean and covariance. The variance parameter $\sigma_W^2$ admits a conjugate Inverse-Gamma update.
+
+In contrast to Layer 1, the latent variables $\mathbf{Z}$ are not directly observed and appear nonlinearly in the likelihood. Consequently, their conditional posterior does not admit a closed-form expression. Posterior updates for $\mathbf{Z}$ are therefore obtained using a Metropolis--Hastings step embedded within a Gibbs sampling scheme. Candidate values are generated using either random-walk proposals or adaptive mechanisms and are accepted according to the Metropolis--Hastings ratio.
+
+Inference in the proposed framework proceeds through a hybrid estimation scheme that reflects the structure of the surrogate representations. In the input-to-latent layer, orthogonal basis expansions allow efficient coefficient estimation with either closed-form solutions or simple conditional updates, making this stage computationally tractable. In the latent-to-output layer, conditional conjugacy enables efficient updates for regression coefficients and variance parameters, while the latent variables themselves require sampling-based updates due to their implicit role in the likelihood. This combination yields a scalable inference procedure that maintains full Bayesian uncertainty propagation while exploiting structural simplifications wherever possible.

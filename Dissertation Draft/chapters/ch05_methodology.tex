@@ -1,0 +1,634 @@
+% chapters/ch05_methodology.tex
+\chapter[METHODOLOGY]{METHODOLOGY}
+\label{ch05_methodology}
+
+% ---- 섹션 파일들 순서대로 로드 ---------------------------------
+
+% 01. Introduction to Methodology
+\IfFileExists{chapters/ch05/01_Intro_to_Methodology.tex}{\input{chapters/ch05/01_Intro_to_Methodology.tex}}{}
+
+% 02. Stage 1 - Fit Layer 1
+\IfFileExists{chapters/ch05/02_Stage1_Fit_Layer1.tex}{\input{chapters/ch05/02_Stage1_Fit_Layer1.tex}}{}
+
+% 03. Stage 2 - Fit Layer 2
+\IfFileExists{chapters/ch05/03_Stage2_Fit_Layer2.tex}{\input{chapters/ch05/03_Stage2_Fit_Layer2.tex}}{}
+
+% 04. Stage 3 - Predict Layer 1
+\IfFileExists{chapters/ch05/04_Stage3_Predict_Layer1.tex}{\input{chapters/ch05/04_Stage3_Predict_Layer1.tex}}{}
+
+% 05. Stage 4 - Predict Layer 2
+\IfFileExists{chapters/ch05/05_Stage4_Predict_Layer2.tex}{\input{chapters/ch05/05_Stage4_Predict_Layer2.tex}}{}
+
+% 05. Stage 4 - Predict Layer 2
+\IfFileExists{chapters/ch05/06_Summary.tex}{\input{chapters/ch05/06_Summary.tex}}{}
+
+
+% ---------------------------------------------------------------
+
+% \chapter[COMPUTATIONAL METHOD]{Computational Method} \label{ch04_computational_method}
+
+% \section{Model Implementation Overview} \label{sec:model_overview}
+
+% This chapter presents the computational procedures used to implement the Bayesian latent surrogate modeling framework introduced in Chapter 3. The overall pipeline consists of two primary phases:
+
+% \begin{enumerate}
+%     \item \textbf{Phase 1: Latent Estimation Phase}:
+%     In Phase 1, the goal is to estimate the latent variables \( \hat{\mathbf{Z}} \) and the surrogate model parameters \( \boldsymbol{\beta} \) and \( \tau \) by predicting their posterior distributions. Specifically, we aim to predict the posterior distribution of \( \boldsymbol{\beta} \), which will be proven to follow a Normal distribution. First, we construct polynomial basis features of the input data \( \mathbf{X} \) using Polynomial Chaos Expansion (PCE), which probabilistically models the relationship between the inputs and latent variables. The regularized linear system is solved to estimate the surrogate parameters \( \boldsymbol{\beta} \) and the noise parameter \( \tau \), where \( \tau \) serves as an estimator in the process.\\
+%     Next, we demonstrate that the posterior distribution of \( \boldsymbol{\beta} \) follows a Normal distribution. Using this, we predict the mean \( \mu_{\beta} \) and variance \( \sigma_{\beta} \) of the posterior distribution of \( \boldsymbol{\beta} \), based on the current estimate of \( \tau_\theta \). The prediction of \( \mu_{\beta} \) and \( \sigma_{\beta} \) is performed by incorporating \( \tau_\theta \), ensuring that both the mean and the uncertainty in \( \boldsymbol{\beta} \) are accurately estimated.\\ 
+%     Finally, the latent variables \( \hat{\mathbf{Z}} \) are refined by computing their posterior distribution given the training inputs \( \mathbf{X} \) and observed latent variables \( \mathbf{Z}_{\theta} \). The MAP estimation method is used to find the most probable values for \( \boldsymbol{\beta} \), \( \tau_\theta \), and \( \hat{\mathbf{Z}} \), ensuring the model captures the system dynamics while accounting for uncertainty in the latent representations.
+    
+%     \item \textbf{Phase 2: Full Posterior of Latent using Sampling Methods Refined by Output}:
+%     In Phase 2, the focus shifts to refining the estimates of the surrogate model parameters \( \boldsymbol{\beta} \) and noise parameters \( \tau \), which were initially estimated in Phase 1. The goal is to further improve the model by iteratively refining these parameters based on the posterior distribution of the latent variables \( \hat{\mathbf{Z}} \), which were estimated in Phase 1. \\
+%     In this phase, the parameters \( \boldsymbol{\beta} \) and \( \tau \) are updated using a combination of polynomial estimation and the posterior distribution of \( \mathbf{Z} \). While \( \boldsymbol{\beta} \) describes the relationship between inputs and latent variables, \( \tau \) represents the noise or uncertainty in the system's outputs. The refinement of \( \boldsymbol{\beta} \) and \( \tau \) is achieved through iterative updates, where the posterior information about \( \mathbf{Z} \) is incorporated into the parameter estimation process. \\
+%     By using the posterior distribution of \( \mathbf{Z} \) obtained in Phase 1, we update the estimates of \( \boldsymbol{\beta} \) and \( \tau \) in an iterative manner, ensuring that both parameters reflect the uncertainty in the system while improving the accuracy of the surrogate model. This process enhances the model's ability to capture the underlying dynamics and noise in the system, providing more reliable predictions and a better understanding of the system's behavior.
+% \end{enumerate}
+
+% The implementation emphasizes numerical efficiency, interpretability, and reproducibility. Wherever possible, closed-form updates are used (e.g., conjugate priors for Gibbs sampling), and numerical linear algebra operations are optimized using vectorized computations in R or Python environments.
+
+% In the following sections, we describe the computational components of this framework in detail.
+
+% \section{Empirical Results for Best Surrogate Models}
+
+% \subsection{Empirical Comparison between Surrogate Models with Trainset}
+
+% To evaluate the suitability of Polynomial Chaos Expansion (PCE) for the latent mapping layer \( f: \mathbf{X} \rightarrow \mathbf{Z}_{\text{H}} \), we conducted a controlled simulation comparing three surrogate modeling techniques: PCE, Gaussian Process Regression (GPR), and Spline-based Generalized Additive Models (GAMs). The input features \((X_1, X_2)\) were sampled independently from uniform distributions over \([-1, 1]\), and the latent ground truth was generated by a nonlinear function:
+% \[
+% Z_{\text{true}} = \sin(X_1) + X_2^2.
+% \]
+
+% The high-fidelity observation is constructed as
+% \[
+% Z_H = Z_{\text{true}} + \epsilon, \qquad \epsilon \sim \mathcal{N}(0, \sigma^2_H),
+% \]
+% where \( \sigma^2_H = 0.01 \) reflects a low-noise, high-fidelity regime.
+
+% Gaussian noise with standard deviation 0.1 was added to yield observable responses. Each method was evaluated in terms of root mean squared error (RMSE), coefficient of determination (\( R^2 \)), average width of the 95\% confidence interval (CI Width), and training time in seconds.
+
+% \begin{table}[ht]
+% \centering
+% \caption{Comparison of Surrogate Models for \( X \rightarrow Z_{\text{H}} \) Mapping in Trainset}
+% \begin{tabular}{lccccccc}
+% \toprule
+% \textbf{Model} & \textbf{RMSE} & \textbf{$R^2$} & \textbf{CI Width} & \textbf{Time to Fit (s)} & \textbf{Kolmogorov} & \textbf{L2} & \textbf{KL} \\
+% \midrule
+% PCE     & 0.01599 & 0.9993 & 0.0651 & 0.00 & 0.0233 & 0.01185 & 0.0002309 \\
+% GPR     & 0.02244 & 0.9986 & 0.0917 & 95.54 & 0.0233 & 0.01171 & 0.0002326 \\
+% Spline  & 0.01740 & 0.9991 & 0.0744 & 0.68 & 0.0233 & 0.01499 & 0.0003639 \\
+% \bottomrule
+% \end{tabular}
+% \label{tab:surrogate_comparison}
+% \end{table}
+
+% \subsubsection{Comparison of Surrogate Models on Testset}
+
+% As shown in Table~\ref{tab:test_results}, all three surrogate models (PCE, GPR, and Spline) achieved high predictive accuracy with $R^2$ values exceeding 0.999. Among them, the Spline model achieved the lowest RMSE (0.0149), indicating superior pointwise mean estimation. However, in terms of uncertainty quantification, the PCE model demonstrated more stable and reliable confidence intervals with a narrower average 95\% confidence interval width (0.0614) than the Spline model (0.0677), although GPR achieved the tightest intervals (0.0147) at the potential cost of slightly underestimating variance in certain regions. Overall, the PCE approach balances accuracy and uncertainty estimation effectively, especially when analytic forms of basis functions are available.
+
+% \begin{table}[htbp]
+% \centering
+% \caption{Comparison of Surrogate Models on Testset}
+% \label{tab:test_results}
+% \begin{tabular}{lcccccc}
+% \toprule
+% \textbf{Model} & \textbf{RMSE} & \textbf{$R^2$} & \textbf{95\% CI Width} & \textbf{Kolmogorov} & \textbf{L2} & \textbf{KL} \\
+% \midrule
+% PCE     & 0.0163 & 0.9991 & \textbf{0.0614} & 0.04 & 0.01013 & 0.0001802\\
+% GPR     & 0.0164 & 0.9991 & 0.0147 & 0.04 & 0.0110 & 0.0002377 \\
+% Spline  & \textbf{0.0149} & \textbf{0.9993} & 0.0677 & 0.04 & 0.01319 & 0.0002425\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% The results demonstrate that PCE achieves competitive accuracy (RMSE and \( R^2 \)) while offering narrower confidence intervals and near-instantaneous training time. Notably, GPR exhibits higher computational cost, making it less favorable in high-dimensional or real-time applications. While Spline models show good performance, their lack of analytical structure and reliance on data-driven smoothness may limit extrapolation.
+
+% Although spline-based GAMs can yield confidence intervals via pointwise standard errors, these intervals reflect local fitting uncertainty rather than full posterior or analytical variance propagation as in PCE or GPR.
+
+% These empirical simulation results support the integration of PCE as a surrogate model for latent variable estimation. PCE naturally incorporates prior knowledge of input distributions, offers closed-form basis expansions, and facilitates uncertainty quantification through analytical variance propagation. Its computational efficiency makes it particularly attractive for iterative model refinement and integration within larger Bayesian frameworks.
+
+% \section{Phase 1: Estimation of Latent Variables \( \hat{\mathbf{Z}} \) Given Input and Observations}
+
+% Given multi-fidelity observations of latent variables, we estimate the latent representations \( \hat{\mathbf{Z}} \) using an Expectation-Maximization (EM) procedure. In this phase, we focus on probabilistically modeling the latent variables \( \mathbf{Z} \) using Polynomial Chaos Expansion (PCE), which allows us to incorporate uncertainty into the latent variable estimation process.
+
+% \begin{enumerate}
+%     \item \textbf{Constructing Polynomial Basis Features:}
+%     \begin{itemize}
+%         \item For the input data \( \mathbf{X} \), we construct polynomial basis features using Polynomial Chaos Expansion (PCE). These features are based on orthogonal polynomials corresponding to the assumed distribution of each input variable and provide a probabilistic representation that captures the variability and uncertainty inherent in the input space.
+%     \end{itemize}
+    
+%     \item \textbf{Surrogate Parameter Estimation \( \boldsymbol{\beta} \):}
+%     \begin{itemize}
+%         \item Using the polynomial basis features \( \Phi(\mathbf{X}) \), we solve a regularized linear system to estimate the surrogate model parameters \( \boldsymbol{\beta} \). We derive the posterior distribution of \( \boldsymbol{\beta} \) analytically and prove that it follows a Normal distribution:
+%         \[
+%         \boldsymbol{\beta} \mid \mathbf{Z}_{\theta}, \mathbf{X} \sim \mathcal{N}(\mu_{\beta}, \Sigma_{\beta}).
+%         \]
+%         The mean \( \mu_{\beta} \) and the covariance \( \Sigma_{\beta} \) are obtained via Maximum A Posteriori (MAP) estimation. This estimation ensures the model generalizes well while incorporating uncertainty in the surrogate coefficients.
+%     \end{itemize}
+    
+%     \item \textbf{Estimating the Latent Variables \( \mathbf{Z} \):}
+%     \begin{itemize}
+%         \item Given the estimated posterior distribution of \( \boldsymbol{\beta} \), we compute the posterior predictive distribution of the latent variables \( \mathbf{Z} \) for both training and test inputs. For training data, this gives us \( \hat{\mathbf{Z}} \), the mean of the posterior distribution.
+%         \item For a new input \( X^* \) and associated observed latent variable \( Z^*_{\theta} \), the posterior distribution of the true latent variable \( Z^* \) is:
+%         \[
+%         Z^* \mid X^*, Z^*_{\theta} \sim \mathcal{N}(\Phi(X^*) \mu_{\beta}, \Phi(X^*) \Sigma_{\beta} \Phi(X^*)^\top + \tau^{-1}).
+%         \]
+%         This formulation ensures that the latent variable estimation is both probabilistically sound and computationally tractable.
+%     \end{itemize}
+
+% \end{enumerate}
+
+% Through these steps, the first phase of the algorithm focuses on probabilistically estimating the latent variables and refining the surrogate parameters, ensuring that the model captures the uncertainty in the latent representations while remaining tractable.
+
+% \subsection{Polynomial Basis Construction and Design Matrices} \label{sec:poly_basis}
+
+% The surrogate models for both the latent function \( f(\mathbf{X}) \) and the output function \( g(\mathbf{Z}) \) are constructed using polynomial basis expansions. This section details how the basis functions are selected and how the corresponding design matrices \( \Psi \) and \( \Phi \) are constructed.
+
+% \subsubsection{Polynomial Basis}
+
+% For the input variables \( \mathbf{X} \), we use orthogonal polynomial bases that match their marginal distributions:
+% \begin{itemize}
+%     \item \textbf{Hermite polynomials} for standard Gaussian inputs
+%     \item \textbf{Legendre polynomials} for uniform inputs on bounded intervals
+% \end{itemize}
+
+% Let \( \psi_j(\mathbf{x}) \) denote a multivariate polynomial basis function of degree up to \( p \), constructed as the tensor product of univariate basis functions:
+% \[
+% \psi_j(\mathbf{x}) = \prod_{k=1}^{d_X} \psi_{j_k}^{(k)}(x_k), \quad j = (j_1, j_2, \dots, j_{d_X}), \quad \sum_{k=1}^{d_X} j_k \leq p; j_k \in \mathbb{N}_0..
+% \]
+
+% These basis functions are orthogonal with respect to the input distribution, which facilitates variance decomposition and regression estimation.
+
+% The total number of multivariate basis functions \( \psi_j(\mathbf{x}) \) constructed up to degree \( p \) in \( d_X \) input dimensions is determined by counting all non-negative integer tuples \( j = (j_1, j_2, \dots, j_{d_X}) \) such that \( \sum_{k=1}^{d_X} j_k \leq p \). This set of tuples, which defines the basis index set \( \mathcal{A} \), has cardinality:
+% \[
+% J_p = |\mathcal{A}| = \binom{p + d_X}{p}.
+% \]
+% We denote this total number of basis functions as \( J_p \), which corresponds to the total number of multi-index tuples used in the expansion.
+
+
+% \subsubsection{Design Matrix Construction}
+
+% Given \( N \) samples \( \{\mathbf{X}_i\}_{i=1}^N \), we construct the design matrix \( \Psi \in \mathbb{R}^{N \times J_p} \), where each row corresponds to a sample, and each column corresponds to a basis function:
+% \[
+% \Psi_{ij} = \psi_j(\mathbf{X}_i).
+% \]
+
+% Similarly, once the latent variables \( \hat{\mathbf{Z}}_i \in \mathbb{R}^{d_Z} \) are estimated, we construct a new design matrix \( \Phi \in \mathbb{R}^{N \times J_q} \) using basis functions \( \phi_m \) defined over the latent space:
+% \[
+% \Phi_{im} = \phi_m(\hat{\mathbf{Z}}_i).
+% \]
+% Each basis function \( \phi_m(\mathbf{z}) \) is a multivariate polynomial of total degree at most \( q \), defined as:
+% \[
+% \phi_m(\mathbf{Z}) = \prod_{k=1}^{d_Z} Z_k^{j_k}, \quad \text{where } \sum_{k=1}^{d_Z} j_k \leq q, \; j_k \in \mathbb{N}_0.
+% \]
+% Here, \( \mathbf{z} = (z_1, z_2, \dots, z_{d_Z})^\top \) represents a point in the latent space, and each multi-index \( (j_1, \dots, j_{d_Z}) \) corresponds to one basis function. The total number of basis functions \( J_q \) is given by:
+% \[
+% J_q = \binom{q + d_Z}{q}.
+% \]
+
+% \subsubsection{Numerical Implementation}
+
+% For the numerical implementation of polynomial basis functions, we utilized existing R packages to efficiently construct multivariate basis terms.
+
+% Univariate orthogonal polynomials (e.g., Legendre or Hermite polynomials) were generated using the \texttt{orthopolynom} package, which provides functions such as \texttt{legendre.polynomials()} and \texttt{hermite.h.polynomials()} to construct orthonormal bases with respect to uniform or Gaussian input distributions, respectively.
+
+% To build general multivariate polynomial bases over the latent space, we employed the \texttt{mpoly} package, which supports symbolic manipulation and tensor-product constructions of multivariate monomials up to a specified degree. These bases were used to form the design matrix \( \Phi \) for the second layer regression.
+
+% This approach allowed for flexible basis construction, including the ability to control the total polynomial degree \( q \) and efficiently evaluate basis functions at both training and test points.
+
+% \subsubsection{Maximum A Posteriori (MAP) Estimation of \(\boldsymbol{\beta}\)} \label{sec:map_estimation}
+
+% We assume a non-informative (flat) prior on the regression coefficients \( \boldsymbol{\beta} \), i.e.,
+% \[
+% p(\boldsymbol{\beta}) \propto 1,
+% \]
+% and a Gamma prior for the inverse noise variance (precision) \( \tau_\theta = \sigma_{Z_\theta}^{-2} \), given by:
+% \[
+% \tau_\theta \sim \mathrm{Gamma}(a_\theta, b_\theta),
+% \]
+% where \( a_\theta, b_\theta \) are fidelity-specific hyperparameters for each latent block \( \theta \in \{\text{L}, \text{M}, \text{H}\} \).
+
+% Given the observations \( \hat{\mathbf{Z}}_\theta \) for each fidelity level \( \theta \in \{L, M, H\} \), we assume the following Gaussian likelihood and Gamma prior for the noise precision \( \tau_\theta \):
+
+% \[
+% \hat{\mathbf{Z}}_\theta \mid \boldsymbol{\beta}, \tau_\theta \sim \mathcal{N}(\Psi_\theta \boldsymbol{\beta}, \tau_\theta^{-1} \mathbf{I}_{N_\theta}), \quad 
+% \tau_\theta \sim \mathrm{Gamma}(a_\theta, b_\theta),
+% \]
+% \[
+% p(\tau_\theta) \propto \tau_\theta^{a_\theta - 1} \exp(-b_\theta \tau_\theta).
+% \]
+
+% Under the assumption of a non-informative prior on \( \boldsymbol{\beta} \) (i.e., \( p(\boldsymbol{\beta}) \propto 1 \)), the joint log-posterior is given by:
+
+% \[
+% \log p(\boldsymbol{\beta}, \{\tau_\theta\} \mid \{\hat{\mathbf{Z}}_\theta\}) 
+% = \sum_{\theta \in \{L, M, H\}} \left[
+% \frac{N}{2} \log \tau_\theta 
+% - \frac{\tau_\theta}{2} \left\| \hat{\mathbf{Z}}_\theta - \Psi_\theta \boldsymbol{\beta} \right\|^2 
+% + (a_\theta - 1) \log \tau_\theta 
+% - b_\theta \tau_\theta
+% \right].
+% \]
+
+% Simplifying, we obtain the following negative log-posterior (objective function to minimize):
+
+% \[
+% \mathcal{L}(\boldsymbol{\beta}, \{\tau_\theta\}) 
+% = \sum_{\theta \in \{L, M, H\}} \left[
+% \frac{\tau_\theta}{2} \left\| \hat{\mathbf{Z}}_\theta - \Psi_\theta \boldsymbol{\beta} \right\|^2 
+% - \left(a_\theta - 1 + \frac{N}{2} \right) \log \tau_\theta 
+% + b_\theta \tau_\theta
+% \right].
+% \]
+
+% This objective is minimized iteratively using coordinate descent over \( \boldsymbol{\beta} \) and \( \tau_\theta \), leading to MAP estimates of the latent model coefficients and precision parameters.
+
+% Given the latent regression model:
+% \[
+% \hat{\mathbf{Z}_\theta} = \Psi \boldsymbol{\beta} + \boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(0, \tau_\theta^{-1} \mathbf{I}),
+% \]
+% the joint posterior distribution becomes:
+% \[
+% p(\boldsymbol{\beta}, \tau_\theta \mid \hat{\mathbf{Z}}_\theta, \Psi) \propto p(\hat{\mathbf{Z}}_\theta \mid \Psi, \boldsymbol{\beta}, \tau_\theta) \cdot p(\tau_\theta).
+% \]
+
+% The corresponding negative log-posterior (ignoring constants) is:
+% \[
+% \mathcal{L}(\boldsymbol{\beta}, \tau_\theta) = \frac{\tau_\theta}{2} \left\| \hat{\mathbf{Z}}_\theta - \Psi \boldsymbol{\beta} \right\|^2 - (a_\theta - 1) \log \tau_\theta + b_\theta \tau_\theta.
+% \]
+
+% We solve for the MAP estimates by alternating optimization:
+
+% \begin{itemize}
+%     \item \textbf{Fix \(\tau_\theta\), optimize \(\boldsymbol{\beta}\)}:
+%     \[
+%     \boldsymbol{\beta}^{(t+1)} = \left( \Psi^\top \Psi \right)^{-1} \Psi^\top \hat{\mathbf{Z}}
+%     \]
+%     \item \textbf{Fix \(\boldsymbol{\beta}\), optimize \(\tau\)}:
+%     \[
+%     \tau^{(t+1)} = \frac{a_\theta + N/2 - 1}{b_\theta + \frac{1}{2} \left\| \hat{\mathbf{Z}} - \Psi \boldsymbol{\beta}^{(t+1)} \right\|^2}
+%     \]
+% \end{itemize}
+
+% This iterative scheme continues until convergence. The final values \( \hat{\boldsymbol{\beta}} \) and \( \hat{\tau} \) represent the MAP estimates used for predictive inference in the latent regression phase.
+
+% \subsection{Maximum A Posteriori Estimation of Surrogate Parameters}
+
+% To estimate the surrogate model parameters \( \boldsymbol{\beta} \) and noise precisions \( \boldsymbol{\tau} = (\tau_L, \tau_M, \tau_H) \), we derive the joint posterior distribution based on the observed latent variables \( \{ \mathbf{Z}^\theta \}_{\theta \in \{L, M, H\}} \) and the corresponding polynomial basis matrix \( \Psi \). The likelihood function assumes that each fidelity level \( \theta \) follows a Gaussian noise model:
+
+% \[
+% \mathbf{Z}_\theta \mid \boldsymbol{\beta}, \tau_\theta \sim \mathcal{N}(\Psi \boldsymbol{\beta}, \tau_\theta^{-1} \mathbf{I}),
+% \]
+
+% with the prior distribution for each noise precision defined as
+
+% \[
+% \tau_\theta \sim \text{Gamma}(a_\theta, b_\theta).
+% \]
+
+% Assuming a weakly informative prior on \( \boldsymbol{\beta} \), the log joint posterior becomes:
+
+% \[
+% \log p(\boldsymbol{\beta}, \boldsymbol{\tau} \mid \{\mathbf{Z}_{\theta}\}) \propto \sum_{\theta} \left[ \left(\frac{n}{2} + a_{\theta} - 1 \right) \log \tau_\theta - \left( \frac{1}{2} \| \mathbf{Z}^\theta - \Psi \boldsymbol{\beta} \|^2 + b_{\theta} \right) \tau_\theta \right].
+% \]
+
+% The terms \( \boldsymbol{\beta} \) and \( \boldsymbol{\tau} \) are tightly coupled in this expression, and the mode of the joint posterior (i.e., the MAP estimate) does not admit a closed-form solution. However, the conditional modes for each parameter can be computed in closed form. This motivates a coordinate ascent procedure in which we alternately update \( \tau_\theta \) and \( \boldsymbol{\beta} \) until convergence. This approach is summarized in Algorithm~\ref{alg:map}.
+
+
+% \begin{algorithm}[ht]
+% \caption{Maximum A Posteriori Estimation of \( \boldsymbol{\tau} \) and \( \boldsymbol{\beta} \)}
+% \label{alg:map}
+% \begin{algorithmic}[1]
+% \REQUIRE Polynomial basis matrix \( \Psi \), observed latent variables \( \{ \mathbf{Z}^\theta \}_{\theta \in \{L, M, H\}} \)
+% \REQUIRE Prior hyperparameters \( a_\theta, b_\theta \) for each \( \theta \in \{L, M, H\} \)
+% \vspace{0.5em}
+% \STATE \textbf{Initialize:} 
+% \[
+% \boldsymbol{\beta}^{(0)} \gets \frac{1}{3} (\Psi^\top \Psi)^{-1} \Psi^\top \sum_\theta \mathbf{Z}_\theta
+% \]
+% \FOR{$i = 1, 2, \ldots$ until convergence}
+%     \FOR{each fidelity level \( \theta \in \{L, M, H\} \)}
+%         \STATE Update noise precision:
+%         \[
+%         \tau_\theta^{(i)} \gets \frac{n/2 + a_\theta - 1}{b_\theta + \frac{1}{2} \| \mathbf{Z}_\theta - \Psi \boldsymbol{\beta}^{(i-1)} \|^2}
+%         \]
+%     \ENDFOR
+%     \STATE Update surrogate coefficients:
+%     \[
+%     \boldsymbol{\beta}^{(i)} \gets (\Psi^\top \Psi)^{-1} \Psi^\top \left( \sum_\theta \tau_\theta^{(i)} \mathbf{Z}_\theta \right) \bigg/ \left( \sum_\theta \tau_\theta^{(i)} \right)
+%     \]
+% \ENDFOR
+% \STATE \textbf{Return:} \( \hat{\boldsymbol{\tau}} = (\tau_L^{(i)}, \tau_M^{(i)}, \tau_H^{(i)}) \), \( \mu_\beta = \hat{\boldsymbol{\beta}} = \boldsymbol{\beta}^{(i)} \)
+% \end{algorithmic}
+% \end{algorithm}
+
+
+% \subsubsection{Convergence Criteria}
+
+% We terminate the iterations when the relative change in \( \hat{\mathbf{Z}} \) falls below a tolerance threshold \( \varepsilon \), i.e.,
+% \[
+% \frac{\left\| \hat{\mathbf{Z}}^{(t+1)} - \hat{\mathbf{Z}}^{(t)} \right\|_2}{\left\| \hat{\mathbf{Z}}^{(t)} \right\|_2} < \varepsilon.
+% \]
+
+% Typically, \( \varepsilon = 10^{-4} \) and a maximum of 50 iterations are used.
+
+% \subsection{Posterior Inference for Latent Variables in Training}
+
+% Let \( j \) denote a latent block and \( \theta \in \{\text{low}, \text{medium}, \text{high} \} \) denote the fidelity level. We assume the observation noise \( e^{\theta}_{tj} \sim \mathcal{N}(0, \tau_{j,\theta}^{-1}) \), a non-informative prior \( p(\beta_j) \propto 1 \), and a Gamma prior on the precision parameter \( \tau_{j,\theta} \sim \text{Gamma}(a(\theta_{t,j}), b(\theta_{t,j})) \).
+
+% Under these assumptions, the posterior distribution of the surrogate model coefficients \( \beta_j \) follows a Normal distribution:
+
+% \begin{equation}
+% \beta_j \sim \mathcal{N}(\mu_{\beta_j}, \Sigma_{\beta,jj}),
+% \end{equation}
+
+% where \( \mu_{\beta_j} \) and \( \Sigma_{\beta,jj} \) are obtained from the MAP estimation procedure described in Algorithm~\ref{alg:map}.
+
+% Given \( \beta_j \), the latent variable for training input \( t \) follows:
+
+% \begin{equation}
+% Z_{tj} \sim \mathcal{N}(\mu_{t,j}, \sigma_{t,j}^2),
+% \end{equation}
+
+% where \( \mu_{t,j} = \psi(\mathbf{x}_t)^\top \mu_{\beta_j} \) and \( \sigma_{t,j}^2 = \psi(\mathbf{x}_t)^\top \Sigma_{\beta,jj} \psi(\mathbf{x}_t) \). Here, \( \psi(\cdot) \) denotes the polynomial chaos expansion basis evaluated at input \( \mathbf{x}_t \).
+
+% \subsection{Posterior Predictive Inference for a New Input}
+
+% Given a new test point indexed by \( t^* \), associated with fidelity level \( \theta_{t^*,j} \), input \( \mathbf{x}_{t^*} \), and observed latent value \( Z^\theta_{t^*,j} \), the posterior predictive distribution of the true latent value \( Z_{t^*,j} \) is given by:
+
+% \begin{equation}
+% Z_{t^*,j} \sim \mathcal{N}(\mu^{\theta}_{t^*,j}, (\sigma^{\theta}_{t^*,j})^2),
+% \end{equation}
+
+% where
+% \begin{align*}
+% \mu^{\theta}_{t^*,j} &= 
+% \frac{\sigma_{*,j}^2}{\sigma_{*,j}^2 + b_0/(a_0 - 1)} Z^{\theta}_{t^*,j} +
+% \frac{b_0/(a_0 - 1)}{\sigma_{*,j}^2 + b_0/(a_0 - 1)} \mu_{t^*,j}, \\
+% (\sigma^{\theta}_{t^*,j})^2 &= \frac{\sigma_{*,j}^2 \cdot b_0/(a_0 - 1)}{\sigma_{*,j}^2 + b_0/(a_0 - 1)},
+% \end{align*}
+
+% and where
+% \[
+% \mu_{t^*,j} := \psi(\mathbf{x}_{t^*})^\top \mu_{\beta_j}, \quad \sigma_{*,j}^2 := \psi(\mathbf{x}_{t^*})^\top \Sigma_{\beta,jj} \psi(\mathbf{x}_{t^*}).
+% \]
+
+% This formulation integrates the uncertainty in the surrogate model prediction and the fidelity-specific observation noise, yielding a Bayesian posterior predictive distribution for the latent variable at a new input.
+
+
+% \section{Phase 2: Posterior Inference in Layer 2 Using Gibbs Sampling}
+
+% In \textbf{Layer 2}, we focus on the relationship between the latent variables \( \mathbf{Z} \) and the observed outputs \( \mathbf{W} \), independent of the surrogate model coefficients \( \boldsymbol{\beta} \), which were already estimated during Layer 1. We perform posterior inference using a Gibbs sampling algorithm, where the model parameters \( \boldsymbol{\gamma} \) and the observation noise variance \( \sigma_W^2 \) are updated iteratively, while \( \mathbf{Z} \) is treated as a latent variable.
+
+% \begin{enumerate}
+%     \item \textbf{Polynomial Model Between \( \mathbf{Z} \) and \( \mathbf{W} \):}
+%     \begin{itemize}
+%         \item The relationship between the latent variables and the output is modeled using polynomial regression of varying order:
+%         \[
+%         \mathbf{W} = \Phi_d(\mathbf{Z}) \boldsymbol{\gamma}^{(d)} + \varepsilon, \quad \varepsilon \sim \mathcal{N}(0, \sigma_W^2 \mathbf{I}),
+%         \]
+%         where \( \Phi_d(\mathbf{Z}) \) is the design matrix containing polynomial terms of degree up to \( d \), including linear, quadratic, and potentially higher-order interaction terms.
+%         \item To determine the optimal polynomial order \( d \), we perform model comparison based on numerical evaluation criteria such as RMSE, AIC, or marginal likelihood across different values of \( d \). This selection ensures a balance between model complexity and predictive accuracy.
+%     \end{itemize}
+
+%     \item \textbf{Gibbs Sampling Procedure:}
+%     \begin{itemize}
+%         \item We employ Gibbs sampling to jointly estimate the posterior distributions of the latent variables \( \mathbf{Z} \), the regression coefficients \( \boldsymbol{\gamma} \), and the noise variance \( \sigma_W^2 \).
+%         \item At each iteration \( t \), the following steps are performed:
+%         \begin{itemize}
+%             \item Sample \( \mathbf{Z}^{(t+1)} \) from its conditional posterior distribution given \( \mathbf{W} \), \( \boldsymbol{\gamma}^{(t)} \), and \( \sigma_W^{2(t)} \).
+%             \item Sample \( \boldsymbol{\gamma}^{(t+1)} \) from its conditional Gaussian posterior given \( \mathbf{Z}^{(t+1)} \) and \( \mathbf{W} \).
+%             \item Sample \( \sigma_W^{2(t+1)} \) from its inverse gamma posterior given the residuals.
+%         \end{itemize}
+%         \item This process is independent of the surrogate model coefficients \( \boldsymbol{\beta} \), which remain fixed throughout due to structural independence between Layer 1 and Layer 2.
+%     \end{itemize}
+
+%     \item \textbf{Final Estimation:}
+%     \begin{itemize}
+%         \item After convergence, the posterior samples of \( \mathbf{Z} \), \( \boldsymbol{\gamma} \), and \( \sigma_W^2 \) are used to estimate the conditional distribution of \( \mathbf{W} \) and to quantify the predictive uncertainty.
+%     \end{itemize}
+% \end{enumerate}
+
+
+% \begin{algorithm}[ht]
+% \caption{Hybrid MCMC: Metropolis-within-Gibbs Sampler for Posterior Inference}
+% \label{alg:mwg}
+% \begin{algorithmic}[1]
+% \STATE \textbf{Initialize:}
+% \STATE Set initial latent variables \( Z_t^{(0)} = \mu_t \) for \( t = 1, \dots, n \)
+% \STATE Compute design matrix \( H^{(0)} \) using \( Z^{(0)} \)
+% \STATE Compute \( u^{(0)} = (H^\top H + \nu I_{p_w})^{-1} H^\top W \)
+% \STATE Compute \( \lambda^{(0)} = \frac{1}{n}(W - H u^{(0)})^\top (W - H u^{(0)}) \)
+
+% \FOR{iteration \( i = 1, 2, \dots \) until convergence}
+%     \STATE \textbf{Gibbs update for \( u \):}
+%     \STATE Compute
+%     \begin{equation*}
+%     \mu_u^{(i)} = \left((H^{(i-1)})^\top H^{(i-1)} + \lambda^{(i-1)} \nu I_{p_w} \right)^{-1} (H^{(i-1)})^\top W
+%     \end{equation*}
+%     \begin{equation*}
+%     \Sigma_u^{(i)} = \lambda^{(i-1)} \left((H^{(i-1)})^\top H^{(i-1)} + \lambda^{(i-1)} \nu I_{p_w} \right)^{-1}
+%     \end{equation*}
+%     \STATE Sample \( u^{(i)} \sim \mathcal{N}(\mu_u^{(i)}, \Sigma_u^{(i)}) \)
+
+%     \STATE \textbf{Gibbs update for \( \lambda \):}
+%     \STATE Sample
+%     \begin{equation*}
+%     \lambda^{(i)} \sim \text{InvGamma} \left( \frac{n}{2} + 1,\ \frac{1}{2} (W - H^{(i-1)} u^{(i)})^\top (W - H^{(i-1)} u^{(i)}) \right)
+%     \end{equation*}
+
+%     \STATE \textbf{Metropolis step for each \( Z_t^{(i)} \), for \( t = 1, \dots, n \):}
+%     \FOR{\( t = 1 \) \TO \( n \)}
+%         \STATE Draw proposal \( \xi \sim \mathcal{N}(Z_t^{(i-1)}, \varpi) \)
+%         \STATE Compute acceptance ratio:
+%         \begin{equation*}
+%         r = \min \left(1,\ \frac{p(\xi \mid W_t, u^{(i)}, \lambda^{(i)})}{p(Z_t^{(i-1)} \mid W_t, u^{(i)}, \lambda^{(i)})} \right)
+%         \end{equation*}
+%         \STATE Set
+%         \[
+%         Z_t^{(i)} =
+%         \begin{cases}
+%         \xi & \text{with probability } r \\
+%         Z_t^{(i-1)} & \text{with probability } 1 - r
+%         \end{cases}
+%         \]
+%     \ENDFOR
+
+%     \STATE Update \( H^{(i)} \) using new \( Z^{(i)} \)
+% \ENDFOR
+% \end{algorithmic}
+% \end{algorithm}
+
+% \section{Gibbs Sampler Implementation} \label{sec:gibbs_sampler}
+
+% Once the latent variables \( \hat{\mathbf{Z}} \) are estimated, we construct a Bayesian regression model to infer the mapping \( \mathbf{W} = g(\hat{\mathbf{Z}}) \). To quantify uncertainty in this output surrogate, we perform posterior inference using a Gibbs sampler.
+
+% \subsection{Model Formulation}
+
+% We assume the following model:
+% \begin{align*}
+% \mathbf{W} &= \Phi \boldsymbol{\gamma} + \boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(0, \sigma^2_W \mathbf{I}), \\
+% \boldsymbol{\gamma} &\sim \mathcal{N}(0, \tau^2_\gamma \mathbf{I}), \quad \sigma^2_W \sim \text{Inverse-Gamma}(a_0, b_0),
+% \end{align*}
+% where \( \Phi \in \mathbb{R}^{N \times M} \) is the design matrix constructed from the estimated latent variables \( \hat{\mathbf{Z}} \), and \( N \) is the number of observations.
+
+% \subsection{Full Conditional Distributions}
+
+% The Gibbs sampler alternates between the following two conditional distributions:
+
+% \subsubsection{1. Sampling \( \boldsymbol{\gamma} \mid \mathbf{W}, \Phi, \sigma^2_W \):}
+
+% The posterior of \( \boldsymbol{\gamma} \) is Gaussian:
+% \begin{align*}
+% \Sigma_\gamma &= \left( \frac{1}{\sigma^2_W} \Phi^\top \Phi + \frac{1}{\tau^2_\gamma} \mathbf{I} \right)^{-1}, \\
+% \mu_\gamma &= \Sigma_\gamma \left( \frac{1}{\sigma^2_W} \Phi^\top \mathbf{W} \right), \\
+% \boldsymbol{\gamma} &\sim \mathcal{N}(\mu_\gamma, \Sigma_\gamma).
+% \end{align*}
+
+% \subsubsection{2. Sampling \( \sigma^2_W \mid \mathbf{W}, \Phi, \boldsymbol{\gamma} \):}
+
+% The posterior is Inverse-Gamma:
+% \[
+% \sigma^2_W \sim \text{Inv-Gamma}\left( a_0 + \frac{N}{2},\ b_0 + \frac{1}{2} \left\| \mathbf{W} - \Phi \boldsymbol{\gamma} \right\|^2 \right).
+% \]
+
+% \subsection{Implementation Details}
+
+% \begin{itemize}
+%     \item The sampling steps are implemented using efficient linear algebra libraries (e.g., NumPy/Scipy in Python or `MASS::mvrnorm` in R).
+%     \item Convergence is monitored using trace plots and autocorrelation diagnostics.
+%     \item A burn-in period (e.g., first 500 samples) is discarded, and thinning is optionally applied to reduce correlation.
+% \end{itemize}
+
+% This procedure yields posterior samples of the surrogate model parameters and provides predictive uncertainty estimates for \( \mathbf{W} \) given new latent inputs.
+
+% \section{Numerical Stability and Software Considerations} \label{sec:numerical_considerations}
+
+% This section addresses numerical stability challenges and implementation-level considerations encountered when building and executing the full Bayesian latent surrogate modeling framework.
+
+% \subsection{Matrix Conditioning and Regularization}
+
+% Matrix inversion steps appear frequently in both EM and Gibbs iterations, particularly for:
+% \[
+% (\Psi^\top \Psi + \lambda \mathbf{I})^{-1}, \quad (\Phi^\top \Phi + \tau^{-2} \mathbf{I})^{-1}.
+% \]
+% When the design matrices \( \Psi \) or \( \Phi \) contain highly correlated or redundant columns, the Gram matrices can be nearly singular, leading to instability.
+
+% To mitigate this, we employ:
+% \begin{itemize}
+%     \item \textbf{Ridge regularization} (Tikhonov): Ensures positive-definiteness with a regularization term \( \lambda \mathbf{I} \).
+%     \item \textbf{Numerical techniques}: Cholesky decomposition or QR decomposition is preferred over naive inversion.
+% \end{itemize}
+
+% \subsection{Scaling and Centering}
+
+% Input variables \( \mathbf{X} \), latent variables \( \hat{\mathbf{Z}} \), and outputs \( \mathbf{W} \) are centered and scaled to zero mean and unit variance before model fitting. This normalization improves numerical conditioning and enhances interpretability of coefficients.
+
+% \subsection{Stopping Criteria and Convergence Checks}
+
+% \begin{itemize}
+%     \item EM convergence is checked using relative \( L_2 \) norm differences in \( \hat{\mathbf{Z}} \).
+%     \item Gibbs convergence is monitored using trace plots and Gelman-Rubin statistics when multiple chains are used.
+%     \item A typical EM tolerance is \( \varepsilon = 10^{-4} \); Gibbs burn-in of 500 iterations is used with thinning if needed.
+% \end{itemize}
+
+% \subsection{Software Implementation}
+
+% All simulations were conducted using:
+% \begin{itemize}
+%     \item \textbf{R 4.3.1} with packages: `MASS`, `mvtnorm`, `Matrix`, `ggplot2`.
+% \end{itemize}
+
+% \subsection{Reproducibility}
+
+% All random seeds were fixed using `set.seed()` and `np.random.seed()` as appropriate. Simulations and plots can be regenerated using provided scripts, and all numerical results in \hyperref[ch05_numerical_results]{Chapter~5} were generated from reproducible pipelines.
+
+
+% \section{Posterior Inference Framework} \label{sec:posterior_inference}
+
+% \subsection{Log-likelihood and Joint Posterior} \label{sec:loglikelihood_posterior}
+
+% The goal of posterior inference is to estimate the hidden variables and parameters in our surrogate model by conditioning on observed data. Given observations from the multi-fidelity latent space \( \mathbf{Z}_{\text{obs}}^{(l)} \) and outputs \( \mathbf{W} \), we define the complete probabilistic model as follows.
+
+% Let \( \boldsymbol{\beta} \) and \( \boldsymbol{\gamma} \) be the coefficients for the surrogate models of \( f \) and \( g \), and \( \sigma^2_Z, \sigma^2_W \) be the associated noise variances. The likelihood components are:
+
+% \subsection{Latent Observation Likelihood:}
+% \[
+% p(\mathbf{Z}_{\text{obs}} \mid \mathbf{X}, \boldsymbol{\beta}, \sigma^2_Z) = \prod_{l \in \{\text{L}, \text{M}, \text{H}\}} \prod_{i=1}^{n_l} \mathcal{N}\left( \mathbf{Z}_{\text{obs},i}^{(l)} \mid \Psi_i \boldsymbol{\beta}, \sigma^2_l \mathbf{I} \right),
+% \]
+% where \( \Psi_i \) is the polynomial basis vector evaluated at \( \mathbf{X}_i \).
+
+% \subsection{Output Observation Likelihood:}
+% \[
+% p(\mathbf{W} \mid \mathbf{Z}, \boldsymbol{\gamma}, \sigma^2_W) = \prod_{i=1}^{n} \mathcal{N}(W_i \mid \Phi_i \boldsymbol{\gamma}, \sigma^2_W),
+% \]
+% where \( \Phi_i \) is the basis vector evaluated at the estimated latent \( \hat{\mathbf{Z}}_i \).
+
+% \subsection{Prior Distributions:}
+% \begin{align*}
+% \boldsymbol{\beta} &\sim \mathcal{N}(0, \tau^2_\beta \mathbf{I}), \\
+% \boldsymbol{\gamma} &\sim \mathcal{N}(0, \tau^2_\gamma \mathbf{I}), \\
+% \sigma^2_Z, \sigma^2_W &\sim \text{Inv-Gamma}(a_0, b_0).
+% \end{align*}
+
+% \subsection{Joint Posterior:}
+% The full joint posterior over all model parameters is proportional to:
+% \[
+% p(\boldsymbol{\beta}, \boldsymbol{\gamma}, \sigma^2_Z, \sigma^2_W \mid \mathbf{X}, \mathbf{Z}_{\text{obs}}, \mathbf{W}) \propto 
+% p(\mathbf{Z}_{\text{obs}} \mid \mathbf{X}, \boldsymbol{\beta}, \sigma^2_Z) \cdot 
+% p(\mathbf{W} \mid \mathbf{Z}, \boldsymbol{\gamma}, \sigma^2_W) \cdot 
+% p(\boldsymbol{\beta}) \cdot p(\boldsymbol{\gamma}) \cdot 
+% p(\sigma^2_Z) \cdot p(\sigma^2_W)
+% \]
+
+% Direct evaluation of this posterior is intractable due to the nested structure involving latent variable estimation. Therefore, we adopt a two-stage inference procedure:
+% \begin{enumerate}
+%     \item Estimation of latent states \( \mathbf{Z} \) via Expectation-Maximization (EM).
+%     \item Sampling of output posterior parameters using Gibbs sampling.
+% \end{enumerate}
+
+
+% \subsection{Gibbs Sampling for Posterior Estimation of Output} \label{sec:gibbs_output}
+
+% Once the latent variables \( \hat{\mathbf{Z}} \) have been estimated, we construct a surrogate model for the output mapping \( g: \mathbf{Z} \rightarrow \mathbf{W} \). In contrast to point estimation, we adopt a fully Bayesian approach using Gibbs sampling to characterize uncertainty in the surrogate model coefficients and noise variance.
+
+% \subsubsection{Model Specification}
+
+% Let \( \Phi \in \mathbb{R}^{n \times M} \) be the design matrix constructed from the estimated latent variables \( \hat{\mathbf{Z}} \), with basis functions \( \{\phi_m\} \). The regression model for \( \mathbf{W} \) is:
+% \[
+% \mathbf{W} = \Phi \boldsymbol{\gamma} + \boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(0, \sigma^2_W \mathbf{I}).
+% \]
+
+% We place the following priors over the parameters:
+% \begin{align*}
+% \boldsymbol{\gamma} &\sim \mathcal{N}(0, \tau^2_\gamma \mathbf{I}), \\
+% \sigma^2_W &\sim \text{Inv-Gamma}(a_0, b_0).
+% \end{align*}
+
+% \subsubsection{Posterior Conditionals}
+
+% Under conjugate priors, the full conditional distributions for Gibbs sampling are analytically available:
+
+% \begin{itemize}
+%     \item \textbf{Sampling } \( \boldsymbol{\gamma} \mid \mathbf{W}, \Phi, \sigma^2_W \)
+%     \[
+%     \boldsymbol{\gamma} \sim \mathcal{N}\left( \mu_{\gamma}, \Sigma_{\gamma} \right),
+%     \]
+%     where:
+%     \[
+%     \Sigma_{\gamma} = \left( \frac{1}{\sigma^2_W} \Phi^\top \Phi + \frac{1}{\tau^2_\gamma} \mathbf{I} \right)^{-1}, \quad 
+%     \mu_{\gamma} = \Sigma_{\gamma} \cdot \left( \frac{1}{\sigma^2_W} \Phi^\top \mathbf{W} \right).
+%     \]
+
+%     \item \textbf{Sampling } \( \sigma^2_W \mid \mathbf{W}, \Phi, \boldsymbol{\gamma} \)
+%     \[
+%     \sigma^2_W \sim \text{Inv-Gamma} \left( a_0 + \frac{n}{2},\ b_0 + \frac{1}{2} \| \mathbf{W} - \Phi \boldsymbol{\gamma} \|^2 \right).
+%     \]
+% \end{itemize}
+
+% \subsubsection{Uncertainty Quantification for Output Predictions}
+
+% Given posterior samples of \( \boldsymbol{\gamma} \) and \( \sigma^2_W \), we can estimate the predictive distribution of new outputs \( \tilde{\mathbf{W}} \) as:
+% \[
+% \tilde{W}_* \mid \hat{\mathbf{Z}}_*, \boldsymbol{\gamma}, \sigma^2_W \sim \mathcal{N}\left( \Phi_* \boldsymbol{\gamma},\ \sigma^2_W \right),
+% \]
+% where \( \Phi_* \) is the basis vector evaluated at new latent inputs \( \hat{\mathbf{Z}}_* \). Monte Carlo averaging across posterior samples yields predictive means, credible intervals, and posterior variance.
+
+% This completes the full two-stage inference procedure over latent variables and outputs using EM and Gibbs sampling.

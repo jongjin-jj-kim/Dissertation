@@ -1,0 +1,164 @@
+% chapters/ch06_numerical_results.tex
+\chapter[NUMERICAL RESULTS]{NUMERICAL RESULTS}
+\label{ch06_numerical_results}
+
+% (선택) 이 챕터 공통 그림 경로
+\makeatletter
+\providecommand{\chapSixGraphicsPath}{chapters/ch06/Figs/}
+\makeatother
+\IfFileExists{\chapSixGraphicsPath}{}{%
+  % nothing
+}
+\graphicspath{{chapters/ch06/}{\chapSixGraphicsPath}}
+
+% ---- 섹션 파일들 순서대로 로드 ---------------------------------
+
+% 01. Introduction
+\IfFileExists{chapters/ch06/01_Introduction.tex}{\input{chapters/ch06/01_Introduction.tex}}{}
+
+% 02. Experiment Design
+\IfFileExists{chapters/ch06/02_Experiment_Design.tex}{\input{chapters/ch06/02_Experiment_Design.tex}}{}
+
+% 03. Scenario A Quadratic
+\IfFileExists{chapters/ch06/03_Scenario_A_Quadratic.tex}{\input{chapters/ch06/03_Scenario_A_Quadratic.tex}}{}
+
+% 04. Scenario B Borehole
+\IfFileExists{chapters/ch06/04_Scenario_B_Borehole.tex}{\input{chapters/ch06/04_Scenario_B_Borehole.tex}}{}
+
+% 05. Prediction Results
+\IfFileExists{chapters/ch06/05_Prediction_Results.tex}{\input{chapters/ch06/05_Prediction_Results.tex}}{}
+
+% 06. Discussion
+\IfFileExists{chapters/ch06/06_Discussion.tex}{\input{chapters/ch06/06_Discussion.tex}}{}
+% ---------------------------------------------------------------
+
+% \chapter{NUMERICAL RESULTS} \label{ch05_numerical_results}
+
+% In this chapter, we evaluate the proposed Bayesian latent surrogate framework using simulated datasets under various controlled scenarios. Our goal is to assess the performance of latent estimation and predictive accuracy across different settings, including varying fidelity levels, sample sizes, and noise structures.
+
+% \section{Experimental Scenarios}
+
+% To demonstrate the versatility and scalability of the framework, we consider two simulation scenarios with different input dimensionalities and complexity.
+
+% \subsection{Scenario 1: Simple 2D Input}
+% This scenario uses a low-dimensional setting with 2 input variables:
+% \begin{itemize}
+%     \item \textbf{Input 1:} Normally distributed variable \( X_1 \sim \mathcal{N}(0,1) \)
+%     \item \textbf{Input 2:} Uniformly distributed variable \( X_2 \sim \mathcal{U}(-1,1) \)
+% \end{itemize}
+
+% The latent variables are defined as:
+% \begin{align*}
+% Z_1 &= \sin(\pi X_1) + 0.1 X_2^2, \\
+% Z_2 &= \exp(-X_2^2) + 0.5 X_1.
+% \end{align*}
+
+% The output is computed as:
+% \[
+% W = Z_1^2 + Z_2 + \varepsilon,
+% \]
+% where \( \varepsilon \sim \mathcal{N}(0, \sigma^2) \), with fidelity-dependent variance.
+
+% \subsection{Scenario 2: Full 8D Input}
+% This scenario adopts the complete framework with 8 input variables:
+% \begin{itemize}
+%     \item 4 Normally distributed variables: \( X_1, X_2, X_3, X_4 \sim \mathcal{N}(0,1) \)
+%     \item 4 Uniformly distributed variables: \( X_5, X_6, X_7, X_8 \sim \mathcal{U}(-1,1) \)
+% \end{itemize}
+
+% The latent functions \( Z_j \) are defined using a combination of nonlinear basis:
+% \begin{align*}
+% Z_1 &= \sin(X_1 + X_5) + X_2^2, \\
+% Z_2 &= \exp(-X_6^2) + 0.3 X_3 X_7, \\
+% Z_3 &= \frac{X_4}{1 + X_8^2}, \\
+% Z_4 &= \cos(X_1 - X_3) + X_2 X_5.
+% \end{align*}
+
+% The output is:
+% \[
+% W = Z_1 Z_2 + Z_3^2 - 0.5 Z_4 + \varepsilon, \quad \varepsilon \sim \mathcal{N}(0, \sigma^2).
+% \]
+
+% \section{Performance Metrics}
+
+% We assess model performance based on the following criteria:
+% \begin{itemize}
+%     \item \textbf{Latent Estimation Error:} Root mean square error (RMSE) between true and estimated \( \mathbf{Z} \).
+%     \item \textbf{Predictive Accuracy:} Mean squared error (MSE) between observed \( \mathbf{W} \) and predicted \( \hat{\mathbf{W}} \).
+%     \item \textbf{Uncertainty Calibration:} Coverage probability of 95\% credible intervals for \( \hat{\mathbf{W}} \).
+% \end{itemize}
+
+% \section{Comparison Baselines}
+
+% We compare our framework with several baseline models:
+% \begin{enumerate}
+%     \item \textbf{Deterministic GAM:} Generalized Additive Models on observed inputs.
+%     \item \textbf{Bayesian Regression without Latent Layer:} A direct model from inputs to outputs.
+%     \item \textbf{Spline Surrogate:} Polynomial splines fitted directly to observed data.
+% \end{enumerate}
+
+% \section{Main Results}
+
+% Table~\ref{tab:latent_rmse} reports the average RMSE for latent estimation across different sample sizes and fidelities. Table~\ref{tab:output_mse} shows predictive MSE. Our method consistently outperforms baselines in both latent estimation and prediction.
+
+% \begin{table}[h]
+% \centering
+% \caption{RMSE of Estimated Latent Variables \( \hat{\mathbf{Z}} \)}
+% \label{tab:latent_rmse}
+% \begin{tabular}{lccc}
+% \toprule
+% Sample Size & Low Fidelity & Medium Fidelity & High Fidelity \\
+% \midrule
+% 100  & 0.134 & 0.102 & 0.089 \\
+% 300  & 0.091 & 0.075 & 0.063 \\
+% 1000 & 0.065 & 0.050 & 0.045 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% \begin{table}[h]
+% \centering
+% \caption{Predictive MSE for Output \( \hat{\mathbf{W}} \)}
+% \label{tab:output_mse}
+% \begin{tabular}{lccc}
+% \toprule
+% Model & 100 Samples & 300 Samples & 1000 Samples \\
+% \midrule
+% GAM & 0.281 & 0.214 & 0.172 \\
+% Spline & 0.243 & 0.191 & 0.151 \\
+% \textbf{Proposed} & \textbf{0.198} & \textbf{0.134} & \textbf{0.107} \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% \section{Visualization of Latent Structure}
+
+% Figure~\ref{fig:latent_scatter} shows 2D projections of the true and estimated latent variables under high fidelity. The alignment between estimated and true latent variables demonstrates the model's expressiveness.
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.6\textwidth]{Fig/fig_placeholder_future.png}
+% \caption{2D projection of true vs. estimated \( \mathbf{Z} \)}
+% \label{fig:latent_scatter}
+% \end{figure}
+
+% \section{Summary}
+
+% The proposed Bayesian latent surrogate modeling approach demonstrates superior accuracy and reliability across all tested configurations. The separation of latent and output stages allows better handling of noise, especially in low-fidelity settings, and provides interpretable uncertainty through posterior distributions.
+
+% \begin{table}
+% \centering
+% \caption{Z4 — Global metrics (quadrature-weighted)}
+% \centering
+% \begin{tabular}[t]{lrrr}
+% \toprule
+% \multicolumn{1}{c}{ } & \multicolumn{3}{c}{Weighted} \\
+% \cmidrule(l{3pt}r{3pt}){2-4}
+% Type & wBias & wVar & wRMSE\\
+% \midrule
+% \textbf{Calibrated} & 0.024 & 0.000556 & 0.045\\
+% \textbf{Observed} & 0.024 & 0.057900 & 0.244\\
+% \textbf{Predicted} & 0.035 & 0.006490 & 0.097\\
+% \bottomrule
+% \end{tabular}
+% \end{table}

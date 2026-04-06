@@ -1,0 +1,264 @@
+\section{Definition and Evolution of Digital Twins}
+\label{sec:definition_evolution_dt}
+
+% [한글 주석]
+% 이 section의 목적은 Digital Twin 개념이 어떻게 형성되고 확장되어 왔는지를 정리하고,
+% 왜 오늘날 이 개념이 통계적 정식화를 요구하게 되었는지를 설명하는 데 있다.
+% 먼저 Definition을 통해 핵심 개념을 고정한 뒤,
+% Historical Evolution을 통해 개념이 어떻게 단계적으로 발전했는지를 보인다.
+
+The concept of a \textit{Digital Twin} (DT) has evolved substantially over the past two decades, expanding from its early origins in product lifecycle management to its current role as a central paradigm for cyber--physical integration across engineering, industrial, and healthcare systems. Although the term is now widely used in both academic and industrial contexts, its meaning has not remained fixed. Instead, the definition of a Digital Twin has been repeatedly refined as sensing technologies, computational capabilities, and data-driven modeling approaches have advanced.
+
+% [한글 주석]
+% 여기서는 DT 정의가 하나로 합의되어 있지 않다는 점을 먼저 강조한다.
+% 이 점이 이후 "그렇다면 어떤 구조적/통계적 요구사항이 공통적으로 필요한가?"라는
+% 질문으로 이어지게 된다.
+Despite its widespread adoption, there is still no universally accepted definition of a Digital Twin. Different research communities emphasize different aspects of the concept, including lifecycle connectivity, real-time synchronization, predictive simulation, uncertainty quantification, or decision support. This conceptual diversity reflects the expansion of Digital Twin applications across domains, but it also creates ambiguity about the structural and statistical requirements necessary for reliable Digital Twin operation.
+
+% [한글 주석]
+% 아래 subsection에서는 먼저 주요 정의들을 정리하고,
+% 그다음 역사적 진화를 통해 DT의 기능이 어떻게 확장되었는지 보여준다.
+The following subsections review the major formulations that shaped the modern Digital Twin paradigm and explain how its evolution motivates the need for increasingly explicit statistical structure.
+
+\subsection{Definition of Digital Twins}
+\label{subsec:definition_of_digital_twins}
+
+% [한글 주석]
+% 이 subsection의 목적은 DT의 대표적 정의들을 정리하고,
+% 개념의 핵심이 무엇인지 드러내는 것이다.
+% Grieves → NASA → 제조/범용화 문헌 순으로 전개한다.
+
+The earliest systematic formulation of the Digital Twin concept is commonly attributed to Grieves, who introduced it within the framework of Product Lifecycle Management (PLM) \cite{grieves2011digital,grieves2017digital}. In this formulation, a Digital Twin is defined as a virtual representation of a physical asset that remains dynamically linked to its physical counterpart throughout the entire lifecycle, from design and production to operation and disposal. A central feature of this definition is the emphasis on persistent connectivity across the lifecycle, rather than static model fidelity at a single point in time.
+
+% [한글 주석]
+% 여기서는 Grieves의 정의가 왜 중요한지 설명한다.
+% DT는 단순히 "좋은 시뮬레이션"이 아니라, lifecycle 전체에 걸친 연결성을 가진다는 점이 핵심이다.
+This lifecycle-oriented formulation distinguishes Digital Twins from traditional simulation models. Classical simulations are typically developed for offline analysis, used under fixed assumptions, and recalibrated only intermittently, if at all. By contrast, a Digital Twin is conceived as an evolving digital counterpart that remains linked to the physical system through continuing data exchange. It is therefore expected to reflect changes in operating conditions, internal states, and degradation processes over time rather than serving as a static analytical approximation.
+
+% [한글 주석]
+% NASA 사례는 DT 개념이 단순한 lifecycle 개념을 넘어,
+% 실제 운영 환경에서 데이터 동화와 예측을 요구하는 방향으로 확장되었음을 보여준다.
+The Digital Twin concept gained substantial visibility and conceptual depth through its adoption by NASA, particularly in the context of structural health monitoring, spacecraft reliability, and mission assurance \cite{glaessgen2012digital}. In NASA's formulation, a Digital Twin is described as an integrated multiphysics, multiscale, and probabilistic simulation that mirrors the life of a physical system by combining high-fidelity physical models with sensor measurements, maintenance records, and historical fleet data. This formulation marked an important conceptual transition: Digital Twins were no longer viewed merely as lifecycle-linked virtual models, but as operational systems that require systematic data assimilation and uncertainty-aware inference.
+
+% [한글 주석]
+% 이 문단은 Grieves와 NASA 정의의 차이를 통해,
+% 왜 uncertainty, sensor noise, incomplete observability가 핵심 이슈가 되었는지 설명한다.
+While Grieves' original definition established the foundational idea of persistent linkage between physical and digital entities, it remained largely agnostic about how to handle uncertainty, sensor noise, and incomplete observability. NASA's formulation made these issues more explicit, showing that faithful Digital Twin behavior depends not only on accurate physical modeling but also on principled mechanisms for integrating noisy, heterogeneous, and time-varying observations into the digital representation.
+
+% [한글 주석]
+% 이후 제조, 에너지, 교통, 헬스케어 등으로 DT가 확장되면서
+% data-driven / hybrid modeling의 중요성이 커졌음을 설명한다.
+As Digital Twin applications expanded beyond aerospace into manufacturing, energy systems, transportation, and healthcare, subsequent studies further generalized the concept. Tao et al.\ emphasized real-time data interaction and cross-stage integration in manufacturing-oriented Digital Twin architectures \cite{tao2019digital}, while Rasheed et al.\ identified data-driven and hybrid modeling approaches as central enablers of modern Digital Twin implementations across domains \cite{rasheed2020digital}. This shift reflects the rapid growth of sensing infrastructure, increasing system complexity, and the practical need to balance predictive accuracy, uncertainty management, and computational efficiency.
+
+% [한글 주석]
+% 여기서 Definition subsection을 종합한다.
+% DT는 고정된 기술이 아니라, 물리 시스템과 데이터, 모델, 도메인 지식을 통합하는
+% 동적 표현이라는 넓은 정의로 정리한다.
+Accordingly, a Digital Twin can be broadly understood as a dynamically evolving digital representation of a physical system that integrates models, data, and domain knowledge to support monitoring, inference, prediction, and, increasingly, decision support across the system lifecycle. This broad definition accommodates both early lifecycle-oriented interpretations and more recent data-driven formulations, while also clarifying why explicit treatment of uncertainty and updating has become essential.
+
+% [한글 주석]
+% DT 문헌에서 비교적 공통적으로 나타나는 요소들을 간결하게 정리한다.
+% 이후 figure와 architecture section으로 자연스럽게 연결된다.
+Across these perspectives, several core elements consistently emerge in the Digital Twin literature: a physical system whose states and dynamics are of interest, a digital representation that models or predicts the behavior of that system, and a data connection that enables synchronization between the physical and digital entities. The coupling among these elements transforms the digital model from a passive analytical artifact into an active estimator and predictor that evolves alongside the physical system.
+
+% [한글 주석]
+% 마지막으로 DT와 전통적 simulation의 차이를 한 번만 명확히 정리한다.
+% 이 내용은 뒤에서 반복하지 않도록 여기서만 유지한다.
+Despite variations in terminology and implementation, there is broad agreement that Digital Twins fundamentally differ from classical simulation models. Traditional simulations are generally offline, static, and calibrated only intermittently, whereas Digital Twins are expected to co-evolve with their physical counterparts through continual updating. This requirement naturally introduces the need for continuous calibration, uncertainty quantification, and computationally efficient updating mechanisms, especially in settings involving time-varying latent states, heterogeneous sensor fidelity, and real-time decision-making demands.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{chapters/ch02/Figs/fig_dt_definition_components.png}
+  \caption{Core components of a Digital Twin, consisting of a physical system, a digital model, and a bidirectional data connection that enables continuous estimation, prediction, and updating.}
+  \label{fig:dt_definition_components}
+\end{figure}
+
+\subsection{Historical Evolution of Digital Twins}
+\label{subsec:historical_evolution_of_digital_twins}
+
+% [한글 주석]
+% 이 subsection의 목적은 DT가 단번에 완성된 개념이 아니라,
+% 여러 단계에 걸쳐 기능과 구조가 정교화되어 왔음을 보여주는 것이다.
+The concept of Digital Twins did not emerge in a fully developed form, but instead evolved through a sequence of stages driven by advances in modeling, sensing, data integration, and operational requirements. Across this evolution, the notion of what constitutes a Digital Twin gradually shifted from static digital artifacts toward integrated, data-driven, and increasingly decision-capable systems.
+
+% [한글 주석]
+% Grieves and Vickers의 stage framework를 역사적 evolution을 설명하는 organizing framework로 사용한다.
+Grieves and Vickers \cite{grieves2017digital} provide a useful stage-based perspective for understanding this development, describing Digital Twins as progressing from traditional design representations to fully integrated and autonomous systems. Each stage introduces new functional capabilities while simultaneously clarifying the essential components needed for a Digital Twin to operate effectively.
+
+% [한글 주석]
+% 여기서 evolution을 단순한 기술 연대기가 아니라,
+% core components의 정교화 과정으로 해석한다.
+Viewed from this perspective, the historical evolution of Digital Twins can be interpreted as a gradual refinement of core components, including digital representations, data flow, analytical models, prior knowledge, and operational rules. What changes from stage to stage is not merely technological sophistication, but the degree to which these components are explicitly integrated into a coherent operational system.
+
+\clearpage
+\begin{landscape}
+\thispagestyle{plain}
+
+\begin{center}
+\captionof{table}{Evolution of Digital Twins and Refinement of Core Components}
+\label{tab:DT_Evolution_Stages}
+
+\small
+\renewcommand{\arraystretch}{1.05}
+
+\begin{tabular}{p{1.8cm} p{3.2cm} p{5.8cm} p{5.8cm} p{3.8cm}}
+\toprule
+\textbf{Stage} 
+& \textbf{Primary Focus} 
+& \textbf{Key Characteristics} 
+& \textbf{Core Components Emphasized} 
+& \textbf{Representative References} \\
+\midrule
+
+Stage 0 \newline (Traditional)
+& Static digital artifacts
+& CAD models, blueprints, and documentation with no dynamic data linkage; offline and deterministic representations
+& \textit{Analytical model} as a static artifact; limited \textit{information system}; no \textit{data flow}
+& \cite{grieves2011digital} \\
+
+Stage 1 \newline (Transitional)
+& Prototyping and simulation
+& Physics-based simulations for design validation; limited interaction with physical systems
+& Stronger \textit{analytical model} + \textit{prior knowledge} (physics); technologies enable high-fidelity simulation, but still weak \textit{data flow}
+& \cite{grieves2017digital} \\
+
+Stage 2 \newline (Ad Hoc)
+& System modeling with partial data flow
+& Sporadic data updates; mission- or application-specific simulators
+& Emergence of \textit{data flow} (sporadic) and rudimentary \textit{information system}; partial linkage between models and observations
+& \cite{glaessgen2012digital} \\
+
+Stage 3 \newline (Digital Twins)
+& Real-time replication
+& Continuous sensor-driven data flow; state estimation and diagnostics
+& Continuous \textit{data flow} + operational \textit{information system}; \textit{analytical model} supports monitoring/inference; growing role of \textit{operational rules}
+& \cite{glaessgen2012digital} \\
+
+Stage 4 \newline (Integrated Digital Twins)
+& Predictive and autonomous systems
+& Front-running simulation, uncertainty-aware prediction, optimization, and decision support
+& Full integration of \textit{data flow}, \textit{analytical model}, \textit{prior knowledge}, and explicit \textit{operational rules} for decision/control; technologies support autonomy
+& \cite{grieves2017digital,rasheed2020digital} \\
+
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{landscape}
+\clearpage
+
+% [한글 주석]
+% 표를 해석하면서, DT의 evolution이 어떤 방향으로 진행되었는지 정리한다.
+As summarized in Table~\ref{tab:DT_Evolution_Stages}, the evolution of Digital Twins can be understood as a progressive clarification of their fundamental building blocks. Early stages emphasized digital representations and physics-based simulations, whereas later stages incorporated continuous data flow, real-time estimation, predictive reasoning, and operational decision-making. By Stage 3, Digital Twins became tightly coupled to physical systems through sensor-driven updating, and by Stage 4, they are envisioned as integrated systems capable of prediction, optimization, and autonomous support.
+
+% [한글 주석]
+% 여기서 중요한 논점을 던진다:
+% Stage 3에서 Stage 4로 가는 것은 단순한 computation/technology 발전이 아니라
+% statistical foundation의 명시화가 필요한 문제라는 점이다.
+This transition also exposes a fundamental limitation of many existing Digital Twin implementations. Real-time data integration alone does not guarantee reliable prediction or decision support. As Digital Twins move beyond replication toward anticipatory and autonomous behavior, they must infer latent system states from noisy and heterogeneous observations, quantify uncertainty in both model structure and parameters, and propagate this uncertainty through predictive simulations. Without an explicit statistical foundation, such systems risk overconfident inference and unstable downstream decisions.
+
+% [한글 주석]
+% 역사적 진화의 결론:
+% Integrated DT는 technological advancement이자 동시에 statistical transformation이다.
+From this perspective, the transition toward Integrated Digital Twins should be understood not only as a technological advancement but also as a statistical transformation. The realization of more advanced Digital Twins requires explicit structures for latent-state inference, uncertainty-aware updating, calibration across heterogeneous data sources, and support for prediction under limited observability. These requirements naturally motivate the need for a formal statistical perspective on Digital Twin architecture.
+
+\section{Architecture and Core Components of Digital Twins}
+\label{sec:architecture_core_components_dt}
+
+% [한글 주석]
+% 이 section의 목적은 DT를 단일 모델이 아니라 layered system으로 이해하는 최근 관점을 정리하고,
+% 그 안에서 통계적 추론이 어떤 역할을 담당하는지를 규정하는 것이다.
+Recent architectural studies emphasize that Digital Twins should be understood as layered systems rather than monolithic models. Within these architectures, the digital model itself constitutes only one functional layer, distinct from data acquisition, connectivity, orchestration, and service or application layers \cite{debenedictis2023digital,dihan2024digital}. This perspective is important because it clarifies that the statistical model does not define the entirety of a Digital Twin. Instead, it occupies a specific intermediate role within a broader cyber--physical system.
+
+% [한글 주석]
+% 통계는 DT 전체를 대신하는 것이 아니라,
+% physical observations와 higher-level reasoning/decision support를 연결하는 중간 계층이다.
+In this layered view, statistical inference acts as the mechanism that links physical observations to higher-level reasoning and decision-support functions. It mediates between imperfect measurements collected from the physical system and the digital representations used for monitoring, forecasting, and scenario evaluation. Operational logic, control policies, and service-level orchestration may exist above this layer, but they depend on the inferential quality of the statistical pipeline that transforms raw observations into meaningful digital states and predictive outputs.
+
+% [한글 주석]
+% 따라서 DT의 statistical formulation은 system 전체의 정의가 아니라,
+% data-centric inference layer의 정식화로 보아야 한다.
+Accordingly, the statistical formulation of a Digital Twin should be interpreted as a data-centric inference pipeline embedded within a larger architectural framework rather than as a self-contained system model. This distinction is crucial because it prevents the statistical layer from being overinterpreted as the entire Digital Twin while still recognizing that reliable Digital Twin behavior depends fundamentally on how this layer handles latent structure, uncertainty, and updating over time.
+
+% [한글 주석]
+% Kapteyn의 PGM을 소개하는 bridge 문단.
+% Kapteyn은 DT 전체가 아니라 asset--twin system에서 data-inference layer를 명확히 formalize한다.
+Within this architectural context, Kapteyn et al.\ provide an influential statistical formalism by representing the asset--twin system through a probabilistic graphical model \cite{kapteyn2021pgm}. Their framework makes explicit the key statistical components that connect physical observations, digital representations, quantities of interest, and decision-relevant actions. For this reason, it provides a natural reference point for clarifying which components belong to the statistical layer and which requirements must be satisfied for reliable Digital Twin updating.
+
+% [한글 주석]
+% 이제 Kapteyn component를 설명한다.
+% 이것은 이후 우리 notation으로 옮겨가는 중간 다리 역할을 한다.
+From this perspective, a Digital Twin is not defined by any single computational tool, but by a structured coupling between a physical asset and a digital representation through information flow, inference, and decision support. In Kapteyn et al.'s formulation, the physical asset is characterized by a latent physical state $S_t \in \mathcal{S}$, while the digital twin is characterized by a digital state $D_t \in \mathcal{D}$ that conditions the computational models comprising the twin \cite{kapteyn2021pgm}. Observational data $O_t$ flow from the physical system to the digital twin and are assimilated to update $D_t$, after which the updated digital state is used to compute quantities of interest $Q_t$ that support monitoring, forecasting, and analysis.
+
+% [한글 주석]
+% DT가 단순 추정 시스템이 아니라 decision/action까지 포함할 수 있음을 분명히 한다.
+The same formalism also makes explicit the role of decision-making through control inputs $U_t$, which affect the physical asset, and a reward or performance variable $R_t$, which evaluates the value of asset--twin operation \cite{kapteyn2021pgm}. This component-based representation aligns naturally with the broader historical evolution of Digital Twins: as the concept moves from real-time replication toward integrated predictive systems, the digital layer must support not only estimation but also uncertainty-aware reasoning for downstream decision-making.
+
+% [한글 주석]
+% figure는 이 component-based view를 시각적으로 요약하는 역할을 한다.
+Figure~\ref{fig:kapteyn_components} summarizes these components and their interactions across physical and digital spaces. By making the roles of latent states, observations, digital states, outputs, and actions explicit, this framework provides a precise bridge between the historical definitions of Digital Twins and the statistical structures needed for more advanced Digital Twin systems.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{Fig/fig_placeholder_future.png}
+  \caption{Core components of an asset--twin system from a statistical perspective: physical state ($S$), digital state ($D$), observational data ($O$), control inputs ($U$), quantities of interest ($Q$), and reward ($R$). The diagram illustrates the coupling between physical and digital spaces and highlights how observations update the digital state to support prediction and decision-making. Adapted from Kapteyn et al.\ \cite{kapteyn2021pgm}.}
+  \label{fig:kapteyn_components}
+\end{figure}
+
+\section{Statistical Component Mapping and Decision-Oriented Extensions}
+\label{sec:statistical_mapping_extensions}
+
+% [한글 주석]
+% 이 section의 목적은 Kapteyn의 component-based formulation을
+% 본 논문의 notation과 문제 설정에 맞게 재해석하는 것이다.
+% 여기서부터는 DT 일반론이 아니라 "본 논문의 statistical formulation"으로 넘어간다.
+While Kapteyn et al.\ \cite{kapteyn2021pgm} provide a general component-based statistical formulation for Digital Twins, the framework proposed in this dissertation reinterprets these components through a unified notation and extends them to support uncertainty-aware decision making. This reinterpretation is motivated by the view that the statistical layer of a Digital Twin should be formulated as an inference pipeline embedded within a broader Digital Twin architecture rather than as a complete system-level specification.
+
+% [한글 주석]
+% Kapteyn notation과 우리 notation의 대응 관계를 표로 고정해 둔다.
+% 이후 section들에서 notation consistency를 유지하는 데 중요하다.
+Table~\ref{tab:kapteyn_mapping} summarizes the correspondence between Kapteyn's statistical components and the notation adopted in this work. By fixing this mapping, subsequent statistical requirements and modeling assumptions can be stated explicitly in terms of $(X_t, Y_t, Z_t, W_t)$, thereby maintaining notational coherence throughout the dissertation.
+
+\begin{table}[h]
+\centering
+\caption{Mapping between Kapteyn et al.~(2021) statistical components and the proposed notation}
+\label{tab:kapteyn_mapping}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{2.6cm} p{4.4cm} p{5.0cm}}
+\toprule
+\textbf{Kapteyn (2021)} & \textbf{Interpretation} & \textbf{This work} \\
+\midrule
+$S_t$ & Physical state (latent, unobservable) & -- (treated as hidden) \\
+$O_t$ & Observational data & $Y_t$ \\
+$D_t$ & Digital state & $Z_t$ (inferred digital state) \\
+$Q_t$ & Quantities of interest & $W_t = g(Z_t)$ \\
+$U_t$ & Control inputs & $X_t = (X_t^{(c)}, X_t^{(nc)})$ \\
+$R_t$ & Reward & Loss / risk functional $\mathcal{L}_t$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% [한글 주석]
+% 이제 본 논문의 핵심 정보 흐름을 자연문으로 설명한다.
+% enumerate 대신 서술형으로 흐름을 정리한다.
+Within the proposed framework, inputs $X_t$ characterize controllable and non-controllable operating conditions that influence the physical system. Observations $Y_t$ provide partial and noisy information about the resulting system behavior, often through sensors that differ in accuracy, availability, and fidelity. Statistical inference then transforms these observations into a digital state $Z_t$, which serves as an identifiable and decision-relevant summary of the system. Quantities of interest $W_t$ are subsequently derived from $Z_t$ and constitute the primary outputs of the Digital Twin for monitoring, forecasting, evaluation, and scenario analysis.
+
+% [한글 주석]
+% Physical state 자체를 복원하지 않는 이유를 분명히 한다.
+% 이것은 incomplete observability를 반영한 modeling choice이다.
+Importantly, the physical state itself is treated as intrinsically hidden and is not assumed to be directly reconstructable. This modeling choice reflects the practical reality that complex physical systems are only partially observable and that Digital Twins operate through inferential surrogates rather than exact recovery of the full underlying state. The emphasis therefore shifts from reconstructing the inaccessible physical truth to constructing a statistically meaningful digital state that is sufficiently informative for prediction and decision support.
+
+% [한글 주석]
+% multi-fidelity observation을 허용하는 것이 본 논문 framework의 중요한 특징임을 강조한다.
+Furthermore, observations are allowed to arise from multiple fidelity levels, reflecting differences in sensor precision, cost, frequency, and operational constraints. Incorporating such multi-fidelity data streams is essential for realistic Digital Twin implementation because practical systems rarely rely on a single homogeneous source of information. Instead, they must integrate heterogeneous observations in a statistically principled manner while accounting for fidelity-dependent uncertainty.
+
+% [한글 주석]
+% 여기서 UQ의 역할을 decision support와 직접 연결한다.
+% 불확실성은 부가 기능이 아니라 핵심 기능이라는 점을 강조한다.
+Under this formulation, uncertainty quantification is not an auxiliary modeling feature but a central requirement for reliable Digital Twin operation. Uncertainty in the inferred digital state propagates through $W_t$ and into downstream loss or risk functionals, ensuring that forecasts, evaluations, and decisions explicitly reflect incomplete information, observation noise, and fidelity heterogeneity. In this sense, the statistical layer does not merely estimate latent structure; it provides the uncertainty-aware foundation on which Digital Twin reasoning and decision support depend.
+
+% [한글 주석]
+% 다음 section으로의 연결 문장.
+% 이제 어떤 statistical requirements가 필요한지 formal하게 도출할 차례가 된다.
+These considerations motivate the statistical requirements developed in the following section, where the conditions necessary for reliable latent-state inference, uncertainty-aware updating, and multi-fidelity integration in Digital Twins are made explicit.

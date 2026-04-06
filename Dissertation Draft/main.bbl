@@ -1,0 +1,185 @@
+\begin{thebibliography}{10}
+
+\bibitem{bartholomew2011latent}
+David~J. Bartholomew, Martin Knott, and Irini Moustaki.
+\newblock {\em Latent Variable Models and Factor Analysis: A Unified Approach}.
+\newblock Wiley, 3 edition, 2011.
+
+\bibitem{blei2017variational}
+David Blei, Alp Kucukelbir, and Jon McAuliffe.
+\newblock Variational inference: A review for statisticians.
+\newblock {\em Journal of the American Statistical Association}, 112:859--877,
+  2017.
+
+\bibitem{broderick2013streaming}
+Tamara Broderick, Nicholas Boyd, Andre Wibisono, Ashia Wilson, and Michael~I.
+  Jordan.
+\newblock Streaming variational bayes.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~26, 2013.
+
+\bibitem{bui2017streaming}
+Thang~D. Bui, Cuong~V. Nguyen, and Richard~E. Turner.
+\newblock Streaming sparse gaussian process approximations.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~30, 2017.
+
+\bibitem{debenedictis2023digital}
+Alessandra De~Benedictis et~al.
+\newblock {Digital Twin} architectures for industrial systems.
+\newblock {\em IEEE Systems Journal}, 2023.
+
+\bibitem{dihan2024digital}
+Ahmed Dihan et~al.
+\newblock {Digital Twin} architectures and modeling frameworks.
+\newblock {\em Advanced Engineering Informatics}, 2024.
+
+\bibitem{doucet2001sequential}
+Arnaud Doucet, Nando De~Freitas, and Neil Gordon.
+\newblock {\em Sequential Monte Carlo Methods in Practice}.
+\newblock Springer, 2001.
+
+\bibitem{durbin2012time}
+James Durbin and Siem~Jan Koopman.
+\newblock {\em Time Series Analysis by State Space Methods}.
+\newblock Oxford University Press, 2 edition, 2012.
+
+\bibitem{duvenaud2011additive}
+David Duvenaud, Hannes Nickisch, and Carl Rasmussen.
+\newblock Additive gaussian processes.
+\newblock In {\em Advances in Neural Information Processing Systems}, 2011.
+
+\bibitem{gelman2013bayesian}
+Andrew Gelman, John Carlin, Hal Stern, David Dunson, Aki Vehtari, and Donald
+  Rubin.
+\newblock {\em Bayesian Data Analysis}.
+\newblock CRC Press, 3 edition, 2013.
+
+\bibitem{ghosh2018multi}
+Soumik Ghosh and Sankaran Mahadevan.
+\newblock Multi-fidelity gaussian process modeling for engineering
+  applications.
+\newblock {\em Structural and Multidisciplinary Optimization}, 57:2435--2455,
+  2018.
+
+\bibitem{glaessgen2012digital}
+Edward Glaessgen and David Stargel.
+\newblock The {Digital Twin} paradigm for future nasa and u.s. air force
+  vehicles.
+\newblock In {\em AIAA Structural Dynamics Conference}, 2012.
+
+\bibitem{grieves2011digital}
+Michael Grieves.
+\newblock {Digital Twin}: Manufacturing excellence through virtual factory
+  replication.
+\newblock In {\em White Paper}, 2011.
+
+\bibitem{grieves2017digital}
+Michael Grieves and John Vickers.
+\newblock {Digital Twin}: Mitigating unpredictable, undesirable emergent
+  behavior in complex systems.
+\newblock In {\em Transdisciplinary Perspectives on Complex Systems}, pages
+  85--113. Springer, 2017.
+
+\bibitem{hoffman2014nuts}
+Matthew Hoffman and Andrew Gelman.
+\newblock The no-u-turn sampler: Adaptively setting path lengths in hamiltonian
+  monte carlo.
+\newblock {\em Journal of Machine Learning Research}, 15:1593--1623, 2014.
+
+\bibitem{kennedy2001bayesian}
+Marc Kennedy and Anthony O'Hagan.
+\newblock Bayesian calibration of computer models.
+\newblock {\em Journal of the Royal Statistical Society: Series B},
+  63:425--464, 2001.
+
+\bibitem{kingma2014auto}
+Diederik Kingma and Max Welling.
+\newblock Auto-encoding variational bayes.
+\newblock In {\em International Conference on Learning Representations}, 2014.
+
+\bibitem{lawrence2004gaussian}
+Neil Lawrence.
+\newblock Gaussian process latent variable models for visualisation of high
+  dimensional data.
+\newblock In {\em Advances in Neural Information Processing Systems}, 2004.
+
+\bibitem{myers2016response}
+Raymond Myers, Douglas Montgomery, and Christine Anderson-Cook.
+\newblock {\em Response Surface Methodology: Process and Product Optimization
+  Using Designed Experiments}.
+\newblock Wiley, 4 edition, 2016.
+
+\bibitem{neal2011mcmc}
+Radford Neal.
+\newblock Mcmc using hamiltonian dynamics.
+\newblock {\em Handbook of Markov Chain Monte Carlo}, pages 113--162, 2011.
+
+\bibitem{perdikaris2017nonlinear}
+Paris Perdikaris, Maziar Raissi, Andreas Damianou, Neil Lawrence, and George
+  Karniadakis.
+\newblock Nonlinear information fusion algorithms for data-efficient
+  multi-fidelity modelling.
+\newblock {\em Proceedings of the Royal Society A}, 473, 2017.
+
+\bibitem{peruzzi2017bayesian}
+Matteo Peruzzi et~al.
+\newblock Bayesian multi-fidelity modeling for uncertainty quantification.
+\newblock {\em Computer Methods in Applied Mechanics and Engineering},
+  324:327--345, 2017.
+
+\bibitem{rasheed2020digital}
+Adil Rasheed, Omer San, and Trond Kvamsdal.
+\newblock {Digital Twin}: Values, challenges and enablers.
+\newblock {\em arXiv preprint arXiv:2001.01192}, 2020.
+
+\bibitem{rasmussen2006gaussian}
+Carl Rasmussen and Christopher Williams.
+\newblock {\em Gaussian Processes for Machine Learning}.
+\newblock MIT Press, 2006.
+
+\bibitem{stein1999interpolation}
+Michael Stein.
+\newblock {\em Interpolation of Spatial Data: Some Theory for Kriging}.
+\newblock Springer, 1999.
+
+\bibitem{tao2019digital}
+Fei Tao and Meng Zhang.
+\newblock {Digital Twin} shop-floor: A new shop-floor paradigm towards smart
+  manufacturing.
+\newblock {\em IEEE Access}, 7:150320--150335, 2019.
+
+\bibitem{wang2020deep}
+Rui Wang et~al.
+\newblock Deep learning-based surrogate modeling for engineering applications.
+\newblock {\em Journal of Computational Physics}, 419:109662, 2020.
+
+\bibitem{welling2011bayesian}
+Max Welling and Yee~Whye Teh.
+\newblock Bayesian learning via stochastic gradient langevin dynamics.
+\newblock In {\em Proceedings of the 28th International Conference on Machine
+  Learning}, 2011.
+
+\bibitem{west1997bayesian}
+Mike West and Jeff Harrison.
+\newblock {\em Bayesian Forecasting and Dynamic Models}.
+\newblock Springer, 2 edition, 1997.
+
+\bibitem{wilson2020efficient}
+Andrew~G. Wilson, Pavel Izmailov, and Matthew~D. Hoffman.
+\newblock Efficiently sampling from gaussian process posteriors.
+\newblock In {\em Advances in Neural Information Processing Systems}, 2020.
+
+\bibitem{xiu2010numerical}
+Dongbin Xiu.
+\newblock {\em Numerical Methods for Stochastic Computations: A Spectral Method
+  Approach}.
+\newblock Princeton University Press, 2010.
+
+\bibitem{xiu2002wiener}
+Dongbin Xiu and George Karniadakis.
+\newblock The wiener–askey polynomial chaos for stochastic differential
+  equations.
+\newblock {\em SIAM Journal on Scientific Computing}, 24:619--644, 2002.
+
+\end{thebibliography}

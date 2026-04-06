@@ -1,0 +1,2 @@
+$clean_ext = 'aux log fls out fdb_latexmk synctex.gz toc lof lot bbl blg';
+$cleanup_mode = 1;

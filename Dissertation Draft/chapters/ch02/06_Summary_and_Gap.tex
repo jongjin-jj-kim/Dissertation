@@ -1,0 +1,22 @@
+\section{Research Gap}
+
+% [한글 주석 1: 섹션 역할]
+% 2장 전체를 1페이지로 압축 + "그래서 내 연구가 필요한 이유" 명확히 제시
+% 각 섹션의 핵심 성과 + 근본적 한계 → 당신 프레임워크로 해결
+Existing statistical frameworks address complex modeling challenges through specialized approaches. Latent variable models enable state inference from partial observations. Bayesian hierarchical methods decompose and propagate uncertainty. Surrogate models deliver computational efficiency. Multi-fidelity techniques optimize data usage across accuracy levels. Sequential updating supports adaptive inference as new data arrive.
+
+% [한글 주석 2: 근본적 한계 제시]
+% "개별 도메인에서는 강력하지만, Digital Twin 전체 요구사항 충족 못함"
+Yet these methods typically operate within isolated methodological domains. Few approaches simultaneously support explicit latent state representation, fidelity-specific observation modeling, surrogate efficiency, sequential calibration, and coherent uncertainty propagation across input–latent–output mappings.
+
+% [한글 주석 3: 연구 공백 명확화]
+% 구체적 3가지 공백 → 당신의 3가지 기여로 딱 맞춤
+Three critical gaps remain. First, conventional surrogate models rely on direct input–output mappings that obscure interpretable latent system structure. Second, multi-fidelity frameworks typically treat observations as direct measurements of the same underlying process rather than noisy proxies of latent states. Third, sequential updating methods rarely integrate latent inference with computationally efficient surrogate representations.
+
+% [한글 주석 4: 당신 프레임워크 제시 (1장과 일치)]
+% "이걸 해결하는 두 층 구조" 정확히 선언
+This dissertation addresses these gaps through a two-layer Bayesian latent surrogate framework. The first layer maps high-dimensional inputs to latent system states using spectral representations. The second layer models latent–output relationships under fidelity-specific hierarchical noise structures. This formulation enables interpretable state estimation, computationally efficient uncertainty propagation, and sequential updating as new observations become available.
+
+% [한글 주석 5: 3장으로 연결]
+% "이제 이 프레임워크가 Digital Twin 통계적 요구사항을 어떻게 충족하는지"
+The following chapter introduces Digital Twins as a motivating application and formalizes them as latent-variable systems. This perspective clarifies the statistical requirements that motivate the proposed modeling framework.

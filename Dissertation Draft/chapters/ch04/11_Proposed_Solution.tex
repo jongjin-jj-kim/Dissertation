@@ -1,0 +1,28 @@
+\section{Proposed Solution}
+\label{sec:proposed_solution}
+
+% [한글 주석]
+% 이 섹션은 지금까지 정의한 문제를 실제로 어떻게 해결할 것인지 설명하는 부분이다.
+% bullet을 없애고 서술형으로 자연스럽게 이어지도록 구성한다.
+
+Building on the functional assumptions and prior specifications introduced above, we propose a Bayesian surrogate framework that integrates multi-fidelity observations at the latent-variable level and employs hierarchical regularization to control model complexity. This framework is designed to provide reliable uncertainty quantification, interpretable latent inference, and scalable computational performance.
+
+\subsection{Key Components of the Framework}
+
+The proposed solution is built upon a structured decomposition of the system into input variables $\mathbf{X}$, latent variables $\mathbf{Z}$, and observable outputs $W$, connected through unknown mappings $f: \mathbf{X} \to \mathbf{Z}$ and $g: \mathbf{Z} \to W$. These mappings are approximated using surrogate models such as Polynomial Chaos Expansion (PCE), Gaussian Process Regression (GPR), or polynomial regression, selected according to the distributional properties of the inputs and latent variables.
+
+A key feature of the framework is the incorporation of multi-fidelity observations at the latent level. Rather than observing $\mathbf{Z}$ directly, we assume access to noisy measurements $\mathbf{Z}_\theta$ at different fidelity levels. This structure enables the integration of heterogeneous data sources while explicitly modeling fidelity-dependent noise through hierarchical variance components.
+
+To control model complexity and prevent overfitting, prior distributions are placed on surrogate coefficients. Gaussian priors provide smooth shrinkage, while Laplace priors encourage sparsity in the functional representation. These priors may be further extended through hierarchical hyperpriors, allowing adaptive shrinkage that is informed by the data and effectively performs automatic relevance determination.
+
+Posterior inference is carried out using a hybrid estimation strategy that combines Expectation--Maximization for variance components with Gibbs and Metropolis--Hastings sampling for latent variables and surrogate coefficients. This approach balances computational tractability with the flexibility required for full Bayesian uncertainty propagation.
+
+\subsection{Objectives of the Proposed Solution}
+
+The proposed framework is designed to address three central objectives. First, it enables latent inference under uncertainty by constructing posterior distributions over latent variables that integrate noisy multi-fidelity observations. Second, it supports predictive modeling of system outputs by propagating uncertainty through the surrogate mappings from inputs to latent states and from latent states to outputs. Third, it achieves scalable and interpretable inference by combining efficient estimation techniques with structured surrogate representations that maintain interpretability at the coefficient level.
+
+\subsection{Positioning and Contribution}
+
+The proposed framework extends existing methodologies in several important ways. It generalizes classical latent-variable models by embedding multi-fidelity measurement structures directly at the latent level, thereby allowing heterogeneous observations to be incorporated in a unified manner. It advances Bayesian inference by combining hierarchical shrinkage priors with hybrid EM--MCMC algorithms, enabling both complexity control and computational scalability. Furthermore, it bridges the gap between multi-fidelity modeling and latent-variable inference, two areas that have largely been studied independently, and provides a unified framework for uncertainty-aware surrogate modeling.
+
+The proposed solution can be understood as a hierarchical Bayesian surrogate framework that decomposes the system into input, latent, and output layers, incorporates multi-fidelity noisy observations of latent variables, and employs structured priors to regularize surrogate representations. Through a hybrid inference scheme, the framework enables efficient estimation of latent states and predictive distributions while maintaining full uncertainty quantification. This integrated design provides a principled foundation for scalable and interpretable modeling, and supports the numerical investigations presented in Chapter~\ref{ch06_numerical_results}.

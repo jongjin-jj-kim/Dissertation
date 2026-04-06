@@ -1,0 +1,73 @@
+\section{Surrogate Modeling and Baseline Comparison}
+\label{sec:inference_framework}
+
+% [한글 주석]
+% 이 섹션은 전체 inference 전략을 하나의 흐름으로 통합한다.
+% surrogate model 도입, baseline 비교, unknown parameter 정의,
+% prior specification, 그리고 simulation 연결까지를 하나의 구조로 설명한다.
+% 기존의 중복된 surrogate / baseline / Bayesian 설명을 제거하고,
+% "왜 → 무엇을 → 어떻게"의 순서로 재구성한다.
+
+After specifying the latent data generating process, the next step is to define how the unknown functional relationships and model parameters are estimated in practice. Because the mapping from inputs to latent states is not directly observable, we introduce a surrogate modeling layer to approximate this relationship. The proposed framework integrates (i) surrogate-based latent approximation, (ii) system-level baseline comparisons, (iii) a structured decomposition of unknown parameters, and (iv) Bayesian regularization through prior distributions. In addition, we clarify how estimated parameters are used in simulation studies for empirical validation.
+
+\subsection{Surrogate Modeling for Latent Approximation}
+
+% [한글 주석]
+% Layer 1: latent function approximation
+% 핵심은 "unknown function → surrogate로 근사"
+% 그리고 "여러 surrogate를 비교한다"는 것을 자연스럽게 포함
+
+Let \( \mathbf{x} \in \mathbb{R}^{d_x} \) denote the observable inputs and \( \mathbf{z} \in \mathbb{R}^{d_z} \) denote the latent state vector. The latent variables are generated through an unknown mapping
+\[
+\mathbf{z} = f(\mathbf{x}),
+\]
+which is not assumed to be available in closed form during estimation. To approximate this relationship, we adopt a surrogate modeling approach.
+
+The primary surrogate considered in this work is Polynomial Chaos Expansion (PCE), in which each latent function is expressed as a linear combination of basis functions:
+\[
+h_j(\mathbf{x}) \approx \sum_{m=1}^{M} \beta_{jm} \, \psi_m(\mathbf{x}).
+\]
+PCE provides a structured yet flexible approximation for nonlinear mappings, allows efficient estimation, and facilitates uncertainty propagation through its basis expansion form.
+
+To assess the robustness of the proposed framework with respect to the choice of approximation layer, additional surrogate models are considered as benchmarks, including Gaussian Process Regression (GPR), spline-based methods, and ordinary polynomial regression. These alternatives differ in flexibility, computational cost, and interpretability.
+
+The comparison among surrogate models is essential because approximation error at the latent layer propagates through the entire inference pipeline, affecting output prediction and uncertainty quantification. Therefore, surrogate models are evaluated not as isolated regression tools, but as integral components of a two-stage latent-variable framework.
+
+\subsection{Baseline Models for System-Level Evaluation}
+
+% [한글 주석]
+% surrogate 비교와 별개로,
+% latent 구조 자체의 효과를 평가하기 위한 baseline 정의
+
+In addition to comparing surrogate models within the latent layer, it is important to evaluate the overall benefit of introducing latent variables. To this end, we consider a direct input-to-output regression model of the form
+\[
+W = q(\mathbf{X}) + \epsilon,
+\]
+which bypasses the latent structure entirely.
+
+This baseline provides a reference for assessing whether explicitly modeling latent states improves predictive performance, interpretability, and uncertainty representation. While surrogate comparisons evaluate approximation quality within the latent layer, this system-level baseline evaluates the necessity of the latent-variable formulation itself.
+
+\subsection{Unknown Parameters and Estimation Targets}
+
+% [한글 주석]
+% 전체 parameter를 block으로 나눠서 정리
+% 이게 이후 Bayesian formulation의 핵심 기반
+
+The full estimation problem is defined through a collection of unknown parameter blocks:
+\[
+\Theta = \{\Theta_{\mathrm{sur}}, \Theta_{\mathrm{obs}}, \Theta_{\mathrm{out}}\},
+\]
+where \( \Theta_{\mathrm{sur}} \) represents surrogate parameters for latent approximation, \( \Theta_{\mathrm{obs}} \) represents observation-related parameters governing multi-fidelity measurements, and \( \Theta_{\mathrm{out}} \) represents parameters in the latent-to-output model.
+
+The surrogate parameters include basis coefficients and variance terms (in the case of PCE), kernel hyperparameters (in GPR), or spline coefficients, depending on the approximation method. The observation model is specified through fidelity-dependent measurements,
+\[
+Z+i^{(\theta)} = Z_i + \epsilon_i^{(\theta)}, \qquad \epsilon_i^{(\theta)} \sim N\!\left(0, (\lambda^{(\theta)})^{-1}\right),
+\]
+where the unknown parameters include the fidelity-specific precisions \( \lambda^{(L)}, \lambda^{(M)}, \lambda^{(H)} \).
+
+For the output model,
+\[
+W_i = g(\mathbf{Z}_i; \boldsymbol{\alpha}) + \eta_i,
+\]
+the unknown parameters consist of the regression coefficients \( \boldsymbol{\alpha} \) and the output noise precision.
+

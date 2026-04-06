@@ -1,0 +1,195 @@
+\section{True System}
+\label{sec:true_latent_model}
+
+% [한글 주석]
+% 이 섹션은 전체 모델의 "진짜 시스템"을 정의하는 부분이다.
+% deterministic과 probabilistic을 대비시키면서,
+% 최종적으로 probabilistic DGP를 채택하는 논리 구조로 가져간다.
+
+A central element of the proposed framework is the assumed data generating process that governs the relationship among inputs, latent variables, and outputs. We distinguish between a deterministic representation, which serves as a conceptual baseline, and a probabilistic formulation, which defines the formal modeling framework adopted in this dissertation.
+
+\subsection{Deterministic Representation}
+
+% [한글 주석]
+% deterministic은 짧게, baseline intuition만 제공
+% 핵심은 "latent를 왜 유지하는지" 설명하는 것
+
+A classical view of the system assumes a deterministic mapping:
+\[
+\mathbf{Z} = f(\mathbf{X}), \qquad W = g(\mathbf{Z}),
+\]
+where the same input always produces the same output.
+
+Under this formulation, the system can be reduced to a direct mapping $W = h(\mathbf{X})$ where $h = g \circ f$, which bypasses the intermediate latent structure. However, in this work, the latent variable $\mathbf{Z}$ is not introduced for mathematical convenience, but represents the underlying system state of primary interest. The decomposition $\mathbf{X} \rightarrow \mathbf{Z} \rightarrow W$ enables a separation between latent system dynamics and the observation process, which is essential for interpretability, multi-fidelity modeling, and uncertainty propagation. Therefore, although a direct input-output mapping is possible, it is insufficient for capturing the structural and inferential goals of the proposed framework.
+
+\subsection{Probabilistic Data Generating Process}
+
+% [한글 주석]
+% deterministic → probabilistic 전환 (핵심 철학)
+
+In realistic systems, even for identical inputs $\mathbf{X}$, the resulting latent states and outputs may vary due to unobserved factors, stochastic dynamics, and measurement noise. We therefore model the system as a probabilistic generative process:
+\[
+\mathbf{Z} \mid \mathbf{X} \sim p_Z(\cdot \mid \mathbf{X}), 
+\qquad 
+W \mid \mathbf{Z} \sim p_W(\cdot \mid \mathbf{Z}).
+\]
+
+These conditional distributions define the stochastic structure of the system and can be equivalently represented through functional relationships with additive noise:
+\[
+\mathbf{Z} = f(\mathbf{X}) + \varepsilon_Z,
+\qquad 
+W = g(\mathbf{Z}) + \varepsilon_W,
+\]
+where $\varepsilon_Z$ and $\varepsilon_W$ represent random noise components.
+
+Under this formulation, the system is no longer characterized by a single deterministic mapping, but by conditional distributions.\textbf{Our objective is not to predict a single output value, but to characterize the full predictive distribution of the system.} This formulation captures both \emph{Aleatoric uncertainty}, arising from inherent stochasticity in the system and measurement process, and \emph{Epistemic uncertainty}, arising from limited knowledge of the functional relationships. Accordingly, we assume that the true system itself is inherently probabilistic, and that observed variability reflects genuine stochasticity rather than merely a lack of knowledge.
+
+\section{Multi-Fidelity Latent Observation Model}
+\label{sec:observation_model_multifidelity}
+
+% [한글 주석]
+% Z → Z_theta observation layer 정의
+
+In many real-world systems, latent variables are not directly observable. Instead, we obtain indirect measurements of the latent states through sensors or measurement devices, whose quality may vary across different fidelity levels. To model this process, we introduce fidelity-dependent observations of the latent variables. 
+
+A general formulation of latent observations can be written as:
+\[
+\mathbf{Z}_\theta = \Gamma_\theta \mathbf{Z} + \boldsymbol{\epsilon}_\theta,
+\]
+where $\Gamma_\theta$ is a fidelity-specific loading matrix, and $\boldsymbol{\epsilon}_\theta$ represents measurement noise.
+
+Equivalently, this can be expressed in probabilistic form:
+\[
+\mathbf{Z}_\theta \mid \mathbf{Z}, \theta \sim p_\theta(\cdot \mid \mathbf{Z}),
+\]
+where the conditional distribution captures the measurement process at fidelity level $\theta$.
+
+In this dissertation, we adopt a simplified baseline model by setting $\Gamma_\theta = I$, yielding:
+\[
+\mathbf{Z}_{\theta} = \mathbf{Z} + \boldsymbol{\epsilon}_\theta, 
+\qquad \theta \in \{\text{L}, \text{M}, \text{H}\}.
+\]
+
+In probabilistic terms, this corresponds to:
+\[
+\mathbf{Z}_\theta \mid \mathbf{Z}, \theta \sim \mathcal{N}(\mathbf{Z}, \Sigma_\theta),
+\]
+where the covariance matrix $\Sigma_\theta$ is fidelity-dependent.
+
+This formulation assumes that different fidelity levels share the same underlying latent state but differ in measurement precision. We interpret fidelity levels as differences in measurement quality. Low-fidelity observations are characterized by relatively high noise variance, medium-fidelity observations exhibit moderate noise levels, and high-fidelity observations provide the most precise measurements with low noise variance. Accordingly, fidelity is encoded through the covariance structure of the measurement noise:
+\[
+\Sigma_{\text{L}} \succ \Sigma_{\text{M}} \succ \Sigma_{\text{H}},
+\]
+where $\succ$ denotes higher variance and lower precision.
+
+This observation model separates the latent system dynamics from the measurement process. While the true latent state $\mathbf{Z}$ governs the underlying system, the observed data $\mathbf{Z}_\theta$ are fidelity-dependent, noisy realizations of the latent variables. This distinction enables a unified treatment of multi-fidelity data sources, supports hierarchical Bayesian inference across sensors with varying precision, and facilitates calibration between observed measurements and latent system states.
+
+Within the overall framework, the generative structure is given by
+\[
+\mathbf{X} \rightarrow \mathbf{Z} \rightarrow W, 
+\qquad 
+\mathbf{Z} \rightarrow \mathbf{Z}_\theta,
+\]
+which explicitly separates the evolution of the underlying system from the observation mechanism. This separation forms the foundation for multi-fidelity latent inference developed in the subsequent chapters.
+
+\section{Dataset Construction and Experimental Design}
+\label{sec:dataset_design}
+
+% [한글 주석]
+% DGP → dataset 연결
+
+We distinguish between training and testing datasets, which are constructed from this generative model. In particular, while the true latent variables $\mathbf{Z}$ are unobserved, only their fidelity-dependent noisy observations $\mathbf{Z}_\theta$ are available in the dataset. In the static formulation, the training dataset consists of inputs, fidelity-specific latent observations, and outputs:
+\[
+\mathcal{D}_{\text{train}}
+=
+\{(\mathbf{x}_i,\mathbf{z}_{\theta,i},w_i)\}_{i=1}^{n_{\text{train}}},
+\]
+where $\mathbf{z}_{\theta,i}$ may include observations from one or multiple fidelity levels $\theta \in \{\text{L}, \text{M}, \text{H}\}$.
+
+The test dataset includes inputs and latent observations, while outputs are withheld:
+\[
+\mathcal{D}_{\text{test}}
+=
+\{(\mathbf{x}_j,\mathbf{z}_{\theta,j})\}_{j=1}^{n_{\text{test}}}.
+\]
+
+The prediction goal is to infer $w_j$ under different information regimes, including input-only, latent-observation-only, or joint inference settings. When temporal structure is explicitly modeled, the dataset may be indexed by time. A dynamic training dataset can be written as
+\[
+\mathcal{D}_{\text{train}}^{(\mathrm{seq})}
+=
+\{(\mathbf{x}_{i,t},\mathbf{z}_{\theta,i,t},w_{i,t}) : i=1,\dots,n_{\text{train}},\ t=1,\dots,T_i\},
+\]
+where $T_i$ denotes the number of observed time points for unit $i$.
+
+Similarly, the test dataset may include $(\mathbf{x}_{j,t},\mathbf{z}_{\theta,j,t})$, with outputs $w_{j,t}$ withheld for prediction. 
+This formulation accommodates repeated measurements, online updating, and time-evolving latent states within a unified notation.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Dataset notation and phases}
+\label{tab:dataset_phases}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Phase} & \textbf{Definition} \\
+\midrule
+\(\mathcal{D}_{\text{train}}\) & training & Set of training samples \(\{(\mathbf{x}_i,\mathbf{z}_{\theta,i},w_i)\}\), including inputs, observed latent variables at fidelity level \(\theta\), and outputs. \\
+\(\mathcal{D}_{\text{test}}\) & testing & Set of test samples \(\{(\mathbf{x}_j,\mathbf{z}_{\theta,j})\}\), where outputs are withheld for prediction. \\
+\(\mathcal{D}_{\text{train}}^{(\mathrm{seq})}\) & sequential training & Time-indexed dataset \(\{(\mathbf{x}_{i,t},\mathbf{z}_{\theta,i,t},w_{i,t})\}\) with repeated observations. \\
+\(M\) & MC size & Number of Monte Carlo samples used for uncertainty propagation and prediction. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Training Data}
+
+Training inputs are sampled randomly from the input distribution:
+\[
+\mathbf{X}_i^{\text{train}} \sim p_X(\mathbf{X}), \qquad i = 1, \dots, n_{\text{train}}.
+\]
+
+For each input, latent variables and outputs are generated according to:
+\[
+\mathbf{Z}_i \sim p_Z(\cdot \mid \mathbf{X}_i), 
+\qquad 
+W_i \sim p_W(\cdot \mid \mathbf{Z}_i).
+\]
+
+Observed latent variables are obtained through fidelity-dependent measurements:
+\[
+\mathbf{Z}_{i,\theta} \sim p_\theta(\cdot \mid \mathbf{Z}_i), 
+\qquad \theta \in \{\text{L}, \text{M}, \text{H}\}.
+\]
+
+Training data may include observations from multiple fidelity levels, allowing the model to learn both global structure (from low-fidelity data) and fine-scale behavior (from high-fidelity data).
+
+\subsection{Test Data: Structured Evaluation via Quadrature}
+
+In contrast to training data, test inputs are selected using structured quadrature rules:
+\[
+\mathbf{X}_j^{\text{test}} \in \mathcal{Q}, \qquad j = 1, \dots, n_{\text{test}},
+\]
+where $\mathcal{Q}$ denotes a set of quadrature points designed to efficiently cover the input domain.
+
+This design serves two purposes. First, it provides a stable and reproducible evaluation framework that reduces variance associated with random sampling. 
+Second, it enables accurate estimation of predictive quantities such as expectations, variances, and risk measures, which are essential for decision-making tasks.
+
+In particular, the use of quadrature points allows the surrogate model to be evaluated in regions that are most informative for integration and uncertainty propagation.
+
+\subsection{Separation of Learning and Evaluation}
+
+The distinction between randomly sampled training data and structured test data reflects two different objectives. 
+Training data are used to learn the surrogate representations of the system, while test data are designed to evaluate predictive performance in a controlled and decision-relevant manner.
+
+This separation is particularly important in the multi-fidelity setting, where the model must balance information from heterogeneous data sources while maintaining reliable uncertainty quantification.
+
+% [한글 주석]
+% 전체 generative structure 요약 (강화된 수식)
+
+The full generative model can be summarized as:
+\[
+\mathbf{X} \sim p_X, \quad 
+\mathbf{Z} \mid \mathbf{X} \sim p_Z, \quad 
+W \mid \mathbf{Z} \sim p_W, \quad 
+\mathbf{Z}_\theta \mid \mathbf{Z} \sim p_\theta.
+\]
